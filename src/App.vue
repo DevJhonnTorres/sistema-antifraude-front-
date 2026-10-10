@@ -1,3 +1,10 @@
+<script setup>
+import MainLayout from './layouts/MainLayout.vue'
+</script>
+
 <template>
-  <h1>Sistema Antifraude</h1>
+  <!-- el layout pone el encabezado; la vista de la ruta actual va en su slot -->
+  <MainLayout>
+    <RouterView />
+  </MainLayout>
 </template>
