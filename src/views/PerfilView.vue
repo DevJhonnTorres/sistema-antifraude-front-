@@ -1,68 +1,39 @@
 <script setup>
+import { ref, onMounted } from 'vue'
 import PerfilCard from '../components/PerfilCard.vue'
+import { getPerfil } from '../services/api.js'
 
-// la vista tiene los datos; el componente solo los muestra
-const foto = '/img/juan-vallejo.jpg'
+// la vista pide los datos al backend; el componente solo los muestra
+const perfil = ref(null)
+const cargando = ref(true)
+const error = ref(false)
 
-const sobreMi = [
-  'Soy un desarrollador apasionado de Cali, Colombia, actualmente estudiante ' +
-    'de octavo semestre de Ingeniería de Sistemas.',
-  'Me destaco por mis habilidades de comunicación, mi adaptabilidad a diversos ' +
-    'entornos de trabajo y mi actitud profesional. Disfruto trabajar en equipo, ' +
-    'aprender nuevas tecnologías y aportar valor real a cada proyecto en el que participo.',
-]
+async function cargarPerfil(){
+  try{
+    perfil.value = await getPerfil()
+  }catch(e){
+    console.error('este es el error:', e)
+    error.value = true
+  }finally{
+    cargando.value = false
+  }
+}
 
-const educacion = [
-  {
-    titulo: 'Ingeniería Informática',
-    fecha: '2023 — Presente',
-    detalle: 'Universidad Santiago de Cali, miembro de la Incubadora de Investigación y Desarrollo Comba',
-  },
-  {
-    titulo: 'Vicepresidente de IEEE Computer Society USC',
-    fecha: '2025 — 2026',
-    detalle: 'Universidad Santiago de Cali - Colombia',
-  },
-  {
-    titulo: 'Hacker Ético',
-    fecha: '2025 — 2026',
-    detalle: 'Cisco Networking Academy',
-  },
-]
-
-const experiencia = [
-  {
-    titulo: 'Desarrollador Backend en CodeLiance',
-    fecha: 'Febrero de 2025 — Presente',
-    detalle: 'Apoyo en la sistematización y automatización de la información de procesos administrativos y documentales.',
-  },
-  {
-    titulo: 'TechNova Solutions – Desarrollador Backend',
-    fecha: 'Abril — Noviembre de 2024',
-    detalle:
-      'Como parte del equipo de desarrollo backend de TechNova Solutions, contribuí a la ' +
-      'construcción de plataformas web escalables, incluida una aplicación SaaS para la gestión ' +
-      'residencial. Mi rol incluyó el diseño de APIs RESTful con Node.js, Express y Prisma, la ' +
-      'administración de bases de datos PostgreSQL, la automatización de procesos internos con ' +
-      'Python y AutoHotKey, la integración de flujos de trabajo con Google Workspace y la ' +
-      'participación activa en decisiones de arquitectura y despliegues de sistemas.',
-  },
-  {
-    titulo: 'Miembro de ETH Cali y participante de hackatones Web3',
-    fecha: '2026 — Presente',
-    detalle: 'Miembro activo de ETH Cali, participando en hackatones de Web3 y criptomonedas.',
-  },
-]
+onMounted(cargarPerfil)
 </script>
 
 <template>
   <div class="p">
+    <p v-if="cargando" class="mensaje">Cargando perfil...</p>
+    <p v-else-if="error" class="mensaje">No se pudo cargar el perfil.</p>
+
     <!-- los datos del perfil se envian al componente por props -->
     <PerfilCard
-      :foto="foto"
-      :sobre-mi="sobreMi"
-      :educacion="educacion"
-      :experiencia="experiencia"
+      v-else
+      :foto="perfil.foto"
+      :sobre-mi="perfil.sobreMi"
+      :educacion="perfil.educacion"
+      :experiencia="perfil.experiencia"
     />
   </div>
 </template>
@@ -75,5 +46,11 @@ const experiencia = [
   min-height: 100%;
   box-sizing: border-box;
   background-color: #f4f4f4;   /* gris muy claro para que las secciones blancas resalten */
+}
+
+/* mensaje de carga o de error (texto oscuro porque el fondo es claro) */
+.mensaje{
+  color: #333333;
+  text-align: center;
 }
 </style>

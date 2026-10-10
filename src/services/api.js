@@ -1,19 +1,25 @@
 import axios from 'axios'
 
-// instancia de axios con la url base de la API de Harry Potter
+// instancia de axios apuntando a nuestro backend (sistema-antifraude-backend)
+// en desarrollo Vite redirige /api a http://localhost:3000 (ver vite.config.js)
 const api = axios.create({
-  baseURL: 'https://hp-api.onrender.com/api',
-  timeout: 15000,
+  baseURL: import.meta.env.VITE_API_URL || '/api',
+  timeout: 20000,
 })
 
 // axios ya convierte la respuesta a JSON: los datos vienen en "data"
+// el backend consulta la API de Harry Potter y guarda la respuesta en cache
 export async function getPersonajes(){
-  const { data } = await api.get('/characters')
+  const { data } = await api.get('/personajes')
   return data
 }
 
-// las cartas estan en public/data/cartas.json; Vite las sirve en /data/cartas.json
 export async function getCartas(){
-  const { data } = await axios.get('/data/cartas.json')
+  const { data } = await api.get('/cartas')
+  return data
+}
+
+export async function getPerfil(){
+  const { data } = await api.get('/perfil')
   return data
 }
