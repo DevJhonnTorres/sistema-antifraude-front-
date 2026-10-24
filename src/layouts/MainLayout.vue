@@ -1,9 +1,8 @@
 <script setup>
 // enlaces del encabezado: cada uno lleva a una vista
 const enlaces = [
-  { nombre: 'Harry', ruta: '/harry' },
-  { nombre: 'TL', ruta: '/tl' },
-  { nombre: 'P', ruta: '/perfil' },
+  { nombre: 'Encuestas', ruta: '/' },
+  { nombre: 'Admin', ruta: '/admin' },
 ]
 </script>
 
@@ -20,7 +19,7 @@ const enlaces = [
     </RouterLink>
   </header>
 
-  <!-- aqui se muestra la vista (Harry, TL o P) -->
+  <!-- aqui se muestra la vista (votante o admin) -->
   <main class="contenido">
     <slot />
   </main>
@@ -32,6 +31,7 @@ const enlaces = [
 /* la pagina ocupa toda la ventana: encabezado arriba y el contenido llena el resto */
 body{
   margin: 0;
+  font-family: Arial, sans-serif;
 }
 
 #app{
@@ -42,29 +42,25 @@ body{
 
 /* barra de navegacion */
 .encabezado{
-  display: flex;               /* pone los enlaces uno al lado del otro */
-  justify-content: center;     /* los centra en la barra */
-  gap: 10px;                   /* espacio entre enlaces */
+  display: flex;
+  justify-content: center;
+  gap: 10px;
   padding: 12px;
   background-color: #222222;
 }
 
-/* cada enlace de la barra, con forma de boton */
 .encabezado a{
   color: #ffffff;
   text-decoration: none;
   font-size: 16px;
   padding: 8px 20px;
   border-radius: 6px;
-  font-family: Arial, sans-serif;
 }
 
-/* efecto al pasar el mouse */
 .encabezado a:hover{
   background-color: #555555;
 }
 
-/* la vista abierta queda resaltada */
 .encabezado a.activo{
   background-color: #ffffff;
   color: #222222;
@@ -74,5 +70,13 @@ body{
 .contenido{
   flex: 1;
   overflow-y: auto;
+  padding: 16px;
+}
+
+/* en celular el contenido ocupa todo el ancho */
+@media (max-width: 600px){
+  .encabezado a{
+    padding: 8px 12px;
+  }
 }
 </style>

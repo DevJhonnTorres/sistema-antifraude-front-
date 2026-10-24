@@ -1,14 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HarryView from '../views/HarryView.vue'
-import CartasView from '../views/CartasView.vue'
-import PerfilView from '../views/PerfilView.vue'
+import EncuestasView from '../views/EncuestasView.vue'
+import VotarView from '../views/VotarView.vue'
+import AdminView from '../views/AdminView.vue'
 
-// cada ruta es una vista; el layout muestra la vista activa en su <RouterView>
+// vista de votante: / (lista) y /votar/:id (formulario)
+// vista de admin: /admin (entra con clave y administra)
 const routes = [
-  { path: '/', redirect: '/harry' },
-  { path: '/harry', name: 'Harry', component: HarryView },
-  { path: '/tl', name: 'TL', component: CartasView },
-  { path: '/perfil', name: 'P', component: PerfilView },
+  { path: '/', name: 'Encuestas', component: EncuestasView },
+  { path: '/votar/:id', name: 'Votar', component: VotarView, props: true },
+  { path: '/admin', name: 'Admin', component: AdminView },
 ]
 
 export default createRouter({
