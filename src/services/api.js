@@ -79,5 +79,8 @@ export async function getAuditoria(){
 
 // mensaje claro para mostrar al usuario cuando la API responde con error
 export function mensajeError(e){
-  return e?.response?.data?.error || 'No se pudo conectar con el servidor'
+  const mensaje = e?.response?.data?.error
+  // si el error trae una pagina HTML (por ejemplo, la base de datos caida) no la mostramos tal cual
+  if(!mensaje || mensaje.trim().startsWith('<')) return 'No se pudo conectar con el servidor'
+  return mensaje
 }

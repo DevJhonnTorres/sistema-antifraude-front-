@@ -24,19 +24,34 @@ function enviar(){
 </script>
 
 <template>
-  <form @submit.prevent="enviar">
+  <form @submit.prevent="enviar" class="tarjeta">
     <h2>Nueva encuesta</h2>
-    <input v-model="nueva.titulo" placeholder="Titulo" required />
-    <input v-model="nueva.descripcion" placeholder="Descripcion" />
+    <div class="campos">
+      <input v-model="nueva.titulo" placeholder="Titulo" required />
+      <input v-model="nueva.descripcion" placeholder="Descripcion" />
+    </div>
 
     <fieldset v-for="(pregunta, indice) in nueva.preguntas" :key="indice">
       <legend>Pregunta {{ indice + 1 }}</legend>
-      <input v-model="pregunta.texto" placeholder="Texto de la pregunta" required />
-      <input v-model="pregunta.opciones" placeholder="Opciones separadas por coma (ej: Si, No)" required />
-      <button type="button" @click="quitarPregunta(indice)" v-if="nueva.preguntas.length > 1">Quitar</button>
+      <div class="campos">
+        <input v-model="pregunta.texto" placeholder="Texto de la pregunta" required />
+        <input v-model="pregunta.opciones" placeholder="Opciones separadas por coma (ej: Si, No)" required />
+      </div>
+      <button type="button" class="boton boton-peligro boton-chico" @click="quitarPregunta(indice)" v-if="nueva.preguntas.length > 1">Quitar</button>
     </fieldset>
 
-    <button type="button" @click="agregarPregunta">Agregar pregunta</button>
-    <button type="submit">Crear encuesta</button>
+    <div class="acciones">
+      <button type="button" class="boton boton-linea" @click="agregarPregunta">+ Agregar pregunta</button>
+      <button type="submit" class="boton">Crear encuesta</button>
+    </div>
   </form>
 </template>
+
+<style scoped>
+/* en celular los botones ocupan todo el ancho */
+@media (max-width: 480px){
+  .acciones .boton{
+    flex: 1 1 100%;
+  }
+}
+</style>
