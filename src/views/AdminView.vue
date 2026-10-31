@@ -104,13 +104,13 @@ onMounted(async () => {
     <form v-if="!entrado" @submit.prevent="entrar" class="caja login">
       <input type="password" v-model="clave" placeholder="Clave de admin" required />
       <button type="submit">Entrar</button>
-      <p v-if="error" class="error">{{ error }}</p>
+      <p v-if="error">{{ error }}</p>
     </form>
 
     <!-- panel -->
     <div v-else>
       <button type="button" @click="salir">Salir</button>
-      <p v-if="error" class="error">{{ error }}</p>
+      <p v-if="error">{{ error }}</p>
 
       <FormularioEncuesta @crear="crear" />
 
@@ -133,7 +133,7 @@ onMounted(async () => {
               <td>
                 <button type="button" @click="alternar(encuesta)">{{ encuesta.activa ? 'Cerrar' : 'Abrir' }}</button>
                 <button type="button" @click="verResultados(encuesta)">Resultados</button>
-                <button type="button" class="rojo" @click="borrar(encuesta)">Eliminar</button>
+                <button type="button" @click="borrar(encuesta)">Eliminar</button>
               </td>
             </tr>
           </tbody>
@@ -168,7 +168,7 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-/* el login no ocupa todo el ancho en pantallas grandes */
+/* el login no ocupa todo el ancho */
 .login{
   max-width: 400px;
 }

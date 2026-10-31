@@ -25,16 +25,24 @@ onMounted(cargarEncuestas)
     <h1>Encuestas activas</h1>
 
     <p v-if="cargando">Cargando encuestas...</p>
-    <p v-else-if="error" class="error">{{ error }}</p>
+    <p v-else-if="error">{{ error }}</p>
     <p v-else-if="encuestas.length === 0">No hay encuestas activas por ahora.</p>
 
-    <div v-else>
-      <div v-for="encuesta in encuestas" :key="encuesta.id" class="caja">
-        <h2>{{ encuesta.titulo }}</h2>
+    <ul v-else class="lista">
+      <li v-for="encuesta in encuestas" :key="encuesta.id" class="caja">
+        <strong>{{ encuesta.titulo }}</strong>
         <p>{{ encuesta.descripcion }}</p>
         <p>Preguntas: {{ encuesta.preguntas.length }}</p>
-        <RouterLink :to="`/votar/${encuesta.id}`" class="boton">Votar</RouterLink>
-      </div>
-    </div>
+        <RouterLink :to="`/votar/${encuesta.id}`">Votar</RouterLink>
+      </li>
+    </ul>
   </div>
 </template>
+
+<style scoped>
+/* quita los puntos de la lista: cada encuesta ya va en su recuadro */
+.lista{
+  list-style: none;
+  padding: 0;
+}
+</style>

@@ -41,19 +41,19 @@ onMounted(cargarEncuesta)
 <template>
   <div>
     <p v-if="cargando">Cargando encuesta...</p>
-    <p v-else-if="error && !encuesta" class="error">{{ error }}</p>
+    <p v-else-if="error && !encuesta">{{ error }}</p>
 
-    <div v-else-if="enviado" class="caja">
+    <div v-else-if="enviado">
       <h1>¡Gracias por votar!</h1>
       <p>Tu voto quedó registrado.</p>
-      <RouterLink to="/" class="boton">Volver a las encuestas</RouterLink>
+      <RouterLink to="/">Volver a las encuestas</RouterLink>
     </div>
 
     <form v-else @submit.prevent="enviarVoto">
       <h1>{{ encuesta.titulo }}</h1>
       <p>{{ encuesta.descripcion }}</p>
 
-      <fieldset v-for="pregunta in encuesta.preguntas" :key="pregunta.id">
+      <fieldset v-for="pregunta in encuesta.preguntas" :key="pregunta.id" class="caja">
         <legend>{{ pregunta.texto }}</legend>
         <label v-for="opcion in pregunta.opciones" :key="opcion" class="opcion">
           <input type="radio" :name="pregunta.id" :value="opcion" v-model="respuestas[pregunta.id]" required />
@@ -61,16 +61,16 @@ onMounted(cargarEncuesta)
         </label>
       </fieldset>
 
-      <p v-if="error" class="error">{{ error }}</p>
+      <p v-if="error">{{ error }}</p>
       <button type="submit">Enviar voto</button>
     </form>
   </div>
 </template>
 
 <style scoped>
-/* cada opcion en su propia linea para tocarla facil en celular */
+/* cada opcion en su propia linea */
 .opcion{
   display: block;
-  padding: 6px 0;
+  padding: 4px 0;
 }
 </style>

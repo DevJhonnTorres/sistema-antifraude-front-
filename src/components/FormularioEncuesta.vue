@@ -33,7 +33,7 @@ function enviar(){
       <legend>Pregunta {{ indice + 1 }}</legend>
       <input v-model="pregunta.texto" placeholder="Texto de la pregunta" required />
       <input v-model="pregunta.opciones" placeholder="Opciones separadas por coma (ej: Si, No)" required />
-      <button type="button" class="rojo" @click="quitarPregunta(indice)" v-if="nueva.preguntas.length > 1">Quitar</button>
+      <button type="button" @click="quitarPregunta(indice)" v-if="nueva.preguntas.length > 1">Quitar</button>
     </fieldset>
 
     <button type="button" @click="agregarPregunta">Agregar pregunta</button>
