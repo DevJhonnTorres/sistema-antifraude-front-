@@ -1,346 +1,103 @@
-/* estilos globales: tema oscuro con verde neon (cyberpunk)
-   los colores viven en variables para cambiarlos en un solo lugar */
-:root{
-  --fondo: #050807;
-  --panel: #0b1311;
-  --panel-claro: #10201b;
-  --borde: #1c3a2f;
-  --verde: #00ff9c;
-  --verde-suave: #00c27a;
-  --verde-brillo: rgba(0, 255, 156, 0.35);
-  --cian: #2de2e6;
-  --peligro: #ff3b6b;
-  --texto: #d8fbe9;
-  --texto-suave: #86a99a;
-
-  --fuente-titulo: 'Orbitron', 'Segoe UI', sans-serif;
-  --fuente: 'JetBrains Mono', ui-monospace, Consolas, monospace;
-
-  /* esquina cortada de paneles y botones */
-  --corte: 12px;
-  color-scheme: dark;
-}
-
-*,
-*::before,
-*::after{
-  box-sizing: border-box;
-}
+/* estilos generales de la pagina: fondo oscuro con verde */
 
 body{
   margin: 0;
-  min-height: 100vh;
-  font-family: var(--fuente);
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--texto);
-  background-color: var(--fondo);
-  /* cuadricula verde muy tenue de fondo */
-  background-image:
-    linear-gradient(rgba(0, 255, 156, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 255, 156, 0.04) 1px, transparent 1px),
-    radial-gradient(ellipse at top, rgba(0, 255, 156, 0.08), transparent 60%);
-  background-size: 32px 32px, 32px 32px, 100% 100%;
-  background-attachment: fixed;
+  font-family: Arial, sans-serif;
+  background-color: #111111;
+  color: #eeeeee;
 }
 
-/* lineas de escaneo, como un monitor viejo; pointer-events none para no bloquear clics */
-body::after{
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
-  z-index: 100;
-}
-
-::selection{
-  background: var(--verde);
-  color: var(--fondo);
-}
-
-/* ----- textos ----- */
-h1,
-h2,
-h3{
-  font-family: var(--fuente-titulo);
-  letter-spacing: 0.06em;
-  line-height: 1.25;
-  margin: 0 0 16px;
-}
-
-h1{
-  font-size: clamp(1.5rem, 4vw, 2.25rem);
-  color: var(--verde);
-  text-transform: uppercase;
-  text-shadow: 0 0 12px var(--verde-brillo);
-}
-
-h2{
-  font-size: clamp(1.1rem, 2.6vw, 1.4rem);
-  color: var(--texto);
-}
-
-h3{
-  font-size: 1.05rem;
-  color: var(--cian);
-}
-
-p{
-  margin: 0 0 12px;
+h1, h2, h3{
+  color: #00ff88;
 }
 
 a{
-  color: var(--verde);
+  color: #00ff88;
 }
 
-.texto-suave{
-  color: var(--texto-suave);
+/* caja oscura para separar cada bloque */
+.caja{
+  background-color: #1b1b1b;
+  border: 1px solid #00ff88;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
 }
 
-/* ----- paneles ----- */
-.tarjeta{
-  position: relative;
-  background: linear-gradient(160deg, var(--panel-claro), var(--panel) 60%);
-  border: 1px solid var(--borde);
-  padding: clamp(16px, 3vw, 24px);
-  margin-bottom: 20px;
-  clip-path: polygon(0 0, calc(100% - var(--corte)) 0, 100% var(--corte), 100% 100%, var(--corte) 100%, 0 calc(100% - var(--corte)));
-}
-
-/* linea verde arriba de cada panel */
-.tarjeta::before{
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 64px;
-  height: 2px;
-  background: var(--verde);
-  box-shadow: 0 0 10px var(--verde);
-}
-
-/* ----- formularios ----- */
-input[type='text'],
-input[type='password'],
-input:not([type]){
+input{
   width: 100%;
-  font: inherit;
-  color: var(--texto);
-  background-color: rgba(0, 0, 0, 0.45);
-  border: 1px solid var(--borde);
-  padding: 10px 12px;
-  border-radius: 0;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-input::placeholder{
-  color: var(--texto-suave);
-  opacity: 0.7;
+  box-sizing: border-box;
+  padding: 8px;
+  margin-bottom: 8px;
+  background-color: #222222;
+  color: #eeeeee;
+  border: 1px solid #555555;
+  border-radius: 4px;
 }
 
 input:focus{
   outline: none;
-  border-color: var(--verde);
-  box-shadow: 0 0 0 1px var(--verde), 0 0 14px var(--verde-brillo);
+  border-color: #00ff88;
+}
+
+/* los radio no ocupan todo el ancho */
+input[type="radio"]{
+  width: auto;
+  margin: 0 6px 0 0;
 }
 
 fieldset{
-  border: 1px solid var(--borde);
-  margin: 0 0 16px;
-  padding: 12px 16px 16px;
-  min-width: 0;
+  border: 1px solid #555555;
+  border-radius: 6px;
+  margin-bottom: 12px;
 }
 
-legend{
-  padding: 0 8px;
-  color: var(--verde);
-  font-weight: 700;
-}
-
-.campos{
-  display: grid;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-/* ----- botones ----- */
-.boton{
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-family: var(--fuente);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+button, .boton{
+  display: inline-block;
+  background-color: #00ff88;
+  color: #111111;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 14px;
+  margin: 2px;
+  font-size: 14px;
   text-decoration: none;
-  white-space: nowrap;
-  color: var(--fondo);
-  background-color: var(--verde);
-  border: 1px solid var(--verde);
-  padding: 10px 18px;
   cursor: pointer;
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
-  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
-.boton:hover{
-  background-color: #6dffc6;
-  box-shadow: 0 0 18px var(--verde-brillo);
+button:hover, .boton:hover{
+  background-color: #00cc6e;
 }
 
-.boton:focus-visible{
-  outline: 2px solid var(--cian);
-  outline-offset: 2px;
+.rojo{
+  background-color: #ff4d4d;
 }
 
-/* boton solo con borde, para acciones secundarias */
-.boton-linea{
-  color: var(--verde);
-  background-color: transparent;
+.rojo:hover{
+  background-color: #cc3d3d;
 }
 
-.boton-linea:hover{
-  color: var(--fondo);
-}
-
-.boton-peligro{
-  color: var(--peligro);
-  background-color: transparent;
-  border-color: var(--peligro);
-}
-
-.boton-peligro:hover{
-  color: var(--fondo);
-  background-color: var(--peligro);
-  box-shadow: 0 0 18px rgba(255, 59, 107, 0.4);
-}
-
-.boton-chico{
-  padding: 6px 12px;
-  font-size: 0.75rem;
-}
-
-.acciones{
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-/* ----- mensajes ----- */
-.mensaje{
-  color: var(--texto-suave);
-  border-left: 2px solid var(--verde-suave);
-  padding: 8px 12px;
-  background: rgba(0, 255, 156, 0.05);
-}
-
-.mensaje-error{
-  color: #ffd2dc;
-  border-left: 2px solid var(--peligro);
-  padding: 8px 12px;
-  background: rgba(255, 59, 107, 0.08);
+.error{
+  color: #ff6b6b;
   overflow-wrap: anywhere;
 }
 
-/* ----- etiquetas de estado ----- */
-.estado{
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 2px 10px;
-  border: 1px solid currentColor;
-}
-
-.estado-activa{
-  color: var(--verde);
-  box-shadow: 0 0 8px var(--verde-brillo);
-}
-
-.estado-cerrada{
-  color: var(--texto-suave);
-}
-
-.estado-rechazado{
-  color: var(--peligro);
-}
-
-/* ----- tablas ----- */
+/* las tablas se pueden mover de lado en celular */
 .tabla{
+  overflow-x: auto;
+}
+
+table{
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
 }
 
-.tabla th{
+th, td{
+  border-bottom: 1px solid #333333;
+  padding: 8px;
   text-align: left;
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--verde);
-  border-bottom: 1px solid var(--verde-suave);
-  padding: 10px 12px;
 }
 
-.tabla td{
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--borde);
-  vertical-align: middle;
-}
-
-.tabla tbody tr:hover{
-  background-color: rgba(0, 255, 156, 0.04);
-}
-
-/* en celular cada fila se vuelve una tarjetita: el nombre de la columna sale de data-etiqueta */
-@media (max-width: 640px){
-  .tabla thead{
-    display: none;
-  }
-
-  .tabla tr{
-    display: block;
-    border: 1px solid var(--borde);
-    padding: 8px 12px;
-    margin-bottom: 12px;
-  }
-
-  .tabla td{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 6px 0;
-    border-bottom: 1px dashed var(--borde);
-    text-align: right;
-  }
-
-  .tabla td:last-child{
-    border-bottom: none;
-  }
-
-  .tabla td::before{
-    content: attr(data-etiqueta);
-    color: var(--texto-suave);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    text-align: left;
-  }
-
-  .tabla .acciones{
-    justify-content: flex-end;
-  }
-}
-
-/* respeta a quien pide menos movimiento en su sistema */
-@media (prefers-reduced-motion: reduce){
-  *{
-    animation: none !important;
-    transition: none !important;
-  }
+th{
+  color: #00ff88;
 }

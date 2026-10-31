@@ -25,7 +25,7 @@ En producción define `VITE_API_URL` con la URL del backend (ver `.env.example`)
 ├── public/        # Estáticos
 └── src/
     ├── assets/
-    │   └── estilos.css              # Tema global (oscuro, verde neon) y estilos responsive
+    │   └── estilos.css              # Estilos generales (fondo oscuro y verde)
     ├── components/
     │   ├── FormularioEncuesta.vue   # Crear encuesta (admin)
     │   └── ResultadosEncuesta.vue   # Conteo de votos (admin)
