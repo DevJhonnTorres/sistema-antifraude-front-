@@ -1,20 +1,247 @@
 <script setup>
-// muestra el conteo de votos de una encuesta (lo recibe ya cargado desde AdminView)
-defineProps({ resultados: { type: Object, required: true } })
+import { BarChart3, Users, CheckCircle } from 'lucide-vue-next'
+
+const props = defineProps({
+  resultados: { type: Object, required: true },
+})
+
+function calcularPorcentaje(votos, total) {
+  if (!total || total === 0) return 0
+  return Math.round((votos / total) * 100)
+}
+
+function esMayoritaria(opcion, conteo) {
+  const max = Math.max(...Object.values(conteo))
+  return max > 0 && conteo[opcion] === max
+}
 </script>
 
 <template>
-  <div class="caja">
-    <h3>Resultados: {{ resultados.titulo }}</h3>
-    <p>Total de votos: {{ resultados.total_votos }}</p>
+  <div class="card results-card">
+    <div class="results-header">
+      <div class="header-left">
+        <div class="chart-icon">
+          <BarChart3 :size="22" />
+        </div>
+        <div>
+          <span class="results-tag">Reporte de Votación</span>
+          <h3 class="results-title">{{ resultados.titulo }}</h3>
+        </div>
+      </div>
 
-    <div v-for="pregunta in resultados.preguntas" :key="pregunta.id">
-      <strong>{{ pregunta.texto }}</strong>
-      <ul>
-        <li v-for="(votos, opcion) in pregunta.conteo" :key="opcion">
-          {{ opcion }}: {{ votos }}
-        </li>
-      </ul>
+      <div class="total-badge">
+        <Users :size="16" />
+        <span><strong>{{ resultados.total_votos }}</strong> {{ resultados.total_votos === 1 ? 'voto registrado' : 'votos registrados' }}</span>
+      </div>
+    </div>
+
+    <!-- Preguntas y Barras -->
+    <div class="questions-results">
+      <div
+        v-for="(pregunta, index) in resultados.preguntas"
+        :key="pregunta.id"
+        class="question-result-item"
+      >
+        <div class="item-header">
+          <span class="question-num">Pregunta #{{ index + 1 }}</span>
+          <h4 class="item-title">{{ pregunta.texto }}</h4>
+        </div>
+
+        <div class="bars-container">
+          <div
+            v-for="(votos, opcion) in pregunta.conteo"
+            :key="opcion"
+            class="bar-item"
+          >
+            <div class="bar-labels">
+              <span class="opcion-name">
+                {{ opcion }}
+                <span v-if="esMayoritaria(opcion, pregunta.conteo)" class="winner-tag">
+                  <CheckCircle :size="12" /> Líder
+                </span>
+              </span>
+              <span class="opcion-stats">
+                <strong>{{ votos }}</strong> {{ votos === 1 ? 'voto' : 'votos' }} ({{ calcularPorcentaje(votos, resultados.total_votos) }}%)
+              </span>
+            </div>
+
+            <!-- Barra de progreso -->
+            <div class="progress-track">
+              <div
+                class="progress-fill"
+                :style="{ width: `${calcularPorcentaje(votos, resultados.total_votos)}%` }"
+                :class="{ 'leading-fill': esMayoritaria(opcion, pregunta.conteo) }"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
+
+<style scoped>
+.results-card {
+  margin-bottom: 32px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.chart-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background-color: var(--primary-light);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.results-tag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--primary);
+  display: block;
+}
+
+.results-title {
+  font-size: 1.25rem;
+  margin: 2px 0 0 0;
+}
+
+.total-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background-color: #f8fafc;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.total-badge strong {
+  color: var(--text-main);
+}
+
+/* Preguntas */
+.questions-results {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.question-result-item {
+  background-color: #f8fafc;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.item-header {
+  margin-bottom: 16px;
+}
+
+.question-num {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-light);
+  display: block;
+  margin-bottom: 2px;
+}
+
+.item-title {
+  font-size: 1.05rem;
+  margin: 0;
+  color: var(--text-main);
+}
+
+/* Barras */
+.bars-container {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bar-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.875rem;
+}
+
+.opcion-name {
+  font-weight: 600;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.winner-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background-color: var(--success-light);
+  color: var(--success-text);
+  border: 1px solid var(--success-border);
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+}
+
+.opcion-stats {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background-color: #e2e8f0;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #818cf8, #6366f1);
+  border-radius: var(--radius-full);
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.progress-fill.leading-fill {
+  background: linear-gradient(90deg, #34d399, #10b981);
+}
+</style>
