@@ -65,7 +65,7 @@ body {
   flex-direction: column;
 }
 
-/* Tipografía */
+/* [ESTILOS GLOBALES] Tipografía */
 h1, h2, h3, h4, p {
   margin-top: 0;
 }
@@ -90,7 +90,7 @@ h3 {
   color: var(--text-main);
 }
 
-/* Botones universales */
+/* [ESTILOS GLOBALES] Botones universales */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -159,7 +159,7 @@ h3 {
   transform: none;
 }
 
-/* Inputs y Formularios */
+/* [ESTILOS GLOBALES] Inputs y Formularios */
 .input-text,
 input:not([type="radio"]):not([type="checkbox"]) {
   width: 100%;
@@ -185,7 +185,7 @@ input::placeholder {
   color: var(--text-light);
 }
 
-/* Tarjetas (Cards) */
+/* [ESTILOS GLOBALES] Tarjetas (Cards) */
 .card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -201,7 +201,7 @@ input::placeholder {
   transform: translateY(-2px);
 }
 
-/* Insignias (Badges) */
+/* [ESTILOS GLOBALES] Insignias (Badges) */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -237,7 +237,7 @@ input::placeholder {
   border: 1px solid var(--primary-border);
 }
 
-/* Puntos indicadores */
+/* [ESTILOS GLOBALES] Puntos indicadores */
 .dot {
   width: 6px;
   height: 6px;
@@ -245,7 +245,7 @@ input::placeholder {
   background-color: currentColor;
 }
 
-/* Animaciones y alertas */
+/* [ESTILOS GLOBALES] Animaciones y alertas */
 .alert {
   padding: 12px 16px;
   border-radius: var(--radius-md);
@@ -268,7 +268,7 @@ input::placeholder {
   color: var(--success-text);
 }
 
-/* Tablas modernas */
+/* [ESTILOS GLOBALES] Tablas modernas */
 .table-container {
   background: var(--bg-card);
   border: 1px solid var(--border-color);

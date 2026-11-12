@@ -1,19 +1,19 @@
-<script setup>
-import { BarChart3, Users, CheckCircle } from 'lucide-vue-next'
+<script setup lang="ts">
+// =====================================================================
+// [RESULTADOS] [TABULACION] Barras de votos por opcion
+// =====================================================================
+import { BarChart3, CheckCircle, Users, X } from 'lucide-vue-next';
+import type { ResultadosEncuesta } from '../types/api';
+import { porcentaje } from '../utils/formato';
 
-const props = defineProps({
-  resultados: { type: Object, required: true },
-})
+defineProps<{ resultados: ResultadosEncuesta }>();
+const emit = defineEmits<{ cerrar: [] }>();
 
-function calcularPorcentaje(votos, total) {
-  if (!total || total === 0) return 0
-  return Math.round((votos / total) * 100)
-}
-
-function esMayoritaria(opcion, conteo) {
-  const max = Math.max(...Object.values(conteo))
-  return max > 0 && conteo[opcion] === max
-}
+// [RESULTADOS] la opcion con mas votos de la pregunta se marca como "Lider"
+const esMayoritaria = (opcion: string, conteo: Record<string, number>): boolean => {
+  const max = Math.max(...Object.values(conteo));
+  return max > 0 && conteo[opcion] === max;
+};
 </script>
 
 <template>
@@ -24,53 +24,56 @@ function esMayoritaria(opcion, conteo) {
           <BarChart3 :size="22" />
         </div>
         <div>
-          <span class="results-tag">Reporte de Votación</span>
+          <span class="results-tag">Reporte de Votacion</span>
           <h3 class="results-title">{{ resultados.titulo }}</h3>
         </div>
       </div>
 
-      <div class="total-badge">
-        <Users :size="16" />
-        <span><strong>{{ resultados.total_votos }}</strong> {{ resultados.total_votos === 1 ? 'voto registrado' : 'votos registrados' }}</span>
+      <div class="header-left">
+        <div class="total-badge">
+          <Users :size="16" />
+          <span>
+            <strong>{{ resultados.total_votos }}</strong>
+            {{ resultados.total_votos === 1 ? 'voto registrado' : 'votos registrados' }}
+          </span>
+        </div>
+        <!-- [BOTON CERRAR RESULTADOS] -->
+        <button type="button" class="btn btn-secondary btn-sm" title="Cerrar resultados" @click="emit('cerrar')">
+          <X :size="15" />
+        </button>
       </div>
     </div>
 
-    <!-- Preguntas y Barras -->
+    <!-- [RESULTADOS] una caja por pregunta -->
     <div class="questions-results">
-      <div
-        v-for="(pregunta, index) in resultados.preguntas"
-        :key="pregunta.id"
-        class="question-result-item"
-      >
+      <div v-for="(pregunta, index) in resultados.preguntas" :key="pregunta.id" class="question-result-item">
         <div class="item-header">
           <span class="question-num">Pregunta #{{ index + 1 }}</span>
           <h4 class="item-title">{{ pregunta.texto }}</h4>
         </div>
 
         <div class="bars-container">
-          <div
-            v-for="(votos, opcion) in pregunta.conteo"
-            :key="opcion"
-            class="bar-item"
-          >
+          <div v-for="(votos, opcion) in pregunta.conteo" :key="opcion" class="bar-item">
             <div class="bar-labels">
               <span class="opcion-name">
                 {{ opcion }}
-                <span v-if="esMayoritaria(opcion, pregunta.conteo)" class="winner-tag">
-                  <CheckCircle :size="12" /> Líder
+                <span v-if="esMayoritaria(String(opcion), pregunta.conteo)" class="winner-tag">
+                  <CheckCircle :size="12" /> Lider
                 </span>
               </span>
               <span class="opcion-stats">
-                <strong>{{ votos }}</strong> {{ votos === 1 ? 'voto' : 'votos' }} ({{ calcularPorcentaje(votos, resultados.total_votos) }}%)
+                <strong>{{ votos }}</strong> {{ votos === 1 ? 'voto' : 'votos' }} ({{
+                  porcentaje(votos, resultados.total_votos)
+                }}%)
               </span>
             </div>
 
-            <!-- Barra de progreso -->
+            <!-- [BARRA DE PROGRESO] -->
             <div class="progress-track">
               <div
                 class="progress-fill"
-                :style="{ width: `${calcularPorcentaje(votos, resultados.total_votos)}%` }"
-                :class="{ 'leading-fill': esMayoritaria(opcion, pregunta.conteo) }"
+                :style="{ width: `${porcentaje(votos, resultados.total_votos)}%` }"
+                :class="{ 'leading-fill': esMayoritaria(String(opcion), pregunta.conteo) }"
               ></div>
             </div>
           </div>
@@ -81,6 +84,7 @@ function esMayoritaria(opcion, conteo) {
 </template>
 
 <style scoped>
+/* [ESTILOS] [RESULTADOS] */
 .results-card {
   margin-bottom: 32px;
   background: #ffffff;
@@ -147,7 +151,7 @@ function esMayoritaria(opcion, conteo) {
   color: var(--text-main);
 }
 
-/* Preguntas */
+/* [ESTILOS] Preguntas */
 .questions-results {
   display: flex;
   flex-direction: column;
@@ -180,7 +184,7 @@ function esMayoritaria(opcion, conteo) {
   color: var(--text-main);
 }
 
-/* Barras */
+/* [ESTILOS] Barras */
 .bars-container {
   display: flex;
   flex-direction: column;

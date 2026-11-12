@@ -1,474 +1,176 @@
-<script setup>
-import { ref, onMounted, computed } from 'vue'
-import FormularioEncuesta from '../components/FormularioEncuesta.vue'
-import ResultadosEncuesta from '../components/ResultadosEncuesta.vue'
-import {
-  loginAdmin, guardarToken, leerToken, borrarToken, mensajeError,
-  getEncuestasAdmin, crearEncuesta, cambiarEstado, eliminarEncuesta,
-  getResultados, getAuditoria,
-} from '../services/api.js'
-import {
-  Lock, LogOut, Plus, ShieldCheck, BarChart3, Trash2,
-  ToggleLeft, ToggleRight, History, CheckCircle2,
-  AlertCircle, KeyRound, Sparkles
-} from 'lucide-vue-next'
+<script setup lang="ts">
+// =====================================================================
+// [VISTA ADMIN] Panel de administracion
+// Lo que se muestra depende del rol (ver utils/permisos.ts); la seguridad
+// real la valida el backend en cada endpoint.
+// =====================================================================
+import { computed, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { AlertCircle, CheckCircle2, History, Info, LogOut, MonitorX, Plus, Sparkles } from 'lucide-vue-next';
+import FormularioEncuesta from '../components/FormularioEncuesta.vue';
+import ResultadosEncuesta from '../components/ResultadosEncuesta.vue';
+import TablaAuditoria from '../components/TablaAuditoria.vue';
+import TablaEncuestas from '../components/TablaEncuestas.vue';
+import { useAdminStore } from '../stores/admin';
+import { useAuthStore } from '../stores/auth';
+import type { NuevaEncuesta } from '../types/api';
+import { NOMBRE_ROL } from '../utils/permisos';
 
-const entrado = ref(false)
-const clave = ref('')
-const cargando = ref(false)
-const error = ref('')
+type Pestana = 'encuestas' | 'auditoria';
 
-const encuestas = ref([])
-const resultados = ref(null)
-const auditoria = ref([])
-const pestanaActiva = ref('encuestas') // 'encuestas' o 'auditoria'
-const mostrarFormulario = ref(false)
+const auth = useAuthStore();
+const admin = useAdminStore();
+const router = useRouter();
 
-const encuestasActivasCount = computed(() => encuestas.value.filter(e => e.activa).length)
+const pestanaActiva = ref<Pestana>('encuestas');
+const mostrarFormulario = ref(false);
+const puedeVerAuditoria = computed(() => auth.puede('auditoria:leer'));
 
-async function entrar(){
-  error.value = ''
-  cargando.value = true
-  try{
-    const { token } = await loginAdmin(clave.value)
-    guardarToken(token)
-    entrado.value = true
-    clave.value = ''
-    await cargarTodo()
-  }catch(e){
-    error.value = mensajeError(e)
-  }finally{
-    cargando.value = false
-  }
-}
+// [BOTON PUBLICAR ENCUESTA] lo emite el formulario
+const crear = async (datos: NuevaEncuesta): Promise<void> => {
+  if (await admin.crear(datos)) mostrarFormulario.value = false;
+};
 
-function salir(){
-  borrarToken()
-  entrado.value = false
-  resultados.value = null
-}
+// [PESTANAS] al abrir auditoria por primera vez se carga
+const abrirPestana = (p: Pestana): void => {
+  pestanaActiva.value = p;
+  if (p === 'auditoria' && admin.estadoAuditoria === 'inactivo') void admin.cargarAuditoria();
+};
 
-async function cargarTodo(){
-  try{
-    encuestas.value = await getEncuestasAdmin()
-    auditoria.value = await getAuditoria()
-  }catch(e){
-    error.value = mensajeError(e)
-    if(e?.response?.status === 401) salir()
-  }
-}
+// [BOTON CERRAR SESION]
+const salir = async (): Promise<void> => {
+  await auth.logout();
+  admin.reiniciar();
+  await router.push({ name: 'AdminLogin' });
+};
 
-async function crear(datos){
-  error.value = ''
-  try{
-    await crearEncuesta(datos)
-    mostrarFormulario.value = false
-    await cargarTodo()
-  }catch(e){
-    error.value = mensajeError(e)
-  }
-}
+// [BOTON CERRAR TODAS LAS SESIONES] cierra la sesion en todos los dispositivos
+const salirDeTodo = async (): Promise<void> => {
+  if (!confirm('¿Cerrar la sesion en TODOS los dispositivos donde entraste?')) return;
+  await auth.logoutTodas();
+  admin.reiniciar();
+  await router.push({ name: 'AdminLogin' });
+};
 
-async function alternar(encuesta){
-  error.value = ''
-  try{
-    await cambiarEstado(encuesta.id, !encuesta.activa)
-    await cargarTodo()
-  }catch(e){
-    error.value = mensajeError(e)
-  }
-}
-
-async function borrar(encuesta){
-  if(!confirm(`¿Estás seguro de eliminar la encuesta "${encuesta.titulo}" y todos sus votos?`)) return
-  error.value = ''
-  try{
-    await eliminarEncuesta(encuesta.id)
-    if(resultados.value?.id === encuesta.id) {
-      resultados.value = null
-    }
-    await cargarTodo()
-  }catch(e){
-    error.value = mensajeError(e)
-  }
-}
-
-async function verResultados(encuesta){
-  error.value = ''
-  try{
-    resultados.value = await getResultados(encuesta.id)
-    // Desplazar suavemente a los resultados
-    window.scrollTo({ top: 300, behavior: 'smooth' })
-  }catch(e){
-    error.value = mensajeError(e)
-  }
-}
-
-function formatearFecha(isoString) {
-  if (!isoString) return ''
-  const d = new Date(isoString)
-  return d.toLocaleString('es-ES', {
-    day: '2-digit', month: '2-digit', year: 'numeric',
-    hour: '2-digit', minute: '2-digit', second: '2-digit'
-  })
-}
-
-onMounted(async () => {
-  if(leerToken()){
-    entrado.value = true
-    await cargarTodo()
-  }
-})
+onMounted(() => admin.cargarEncuestas());
 </script>
 
 <template>
-  <div class="admin-view">
-    <!-- PANTALLA DE LOGIN -->
-    <div v-if="!entrado" class="login-wrapper">
-      <div class="card login-card">
-        <div class="login-icon">
-          <Lock :size="28" />
-        </div>
-        <h2 class="login-title">Acceso de Administrador</h2>
-        <p class="login-subtitle">Ingresa la clave de administración para gestionar encuestas y auditoría.</p>
-
-        <form @submit.prevent="entrar" class="login-form">
-          <div class="input-group">
-            <label class="input-label">Clave de Seguridad</label>
-            <div class="input-with-icon">
-              <KeyRound :size="17" class="icon-inside" />
-              <input
-                type="password"
-                v-model="clave"
-                placeholder="Ingresa tu clave de admin"
-                class="input-text input-pl"
-                required
-              />
-            </div>
-          </div>
-
-          <div v-if="error" class="alert alert-danger">
-            <AlertCircle :size="16" />
-            <span>{{ error }}</span>
-          </div>
-
-          <button type="submit" class="btn btn-primary btn-block" :disabled="cargando">
-            <span>{{ cargando ? 'Verificando...' : 'Iniciar Sesión' }}</span>
-          </button>
-
-          <p class="hint-text">
-            Clave predeterminada: <code>admin1234</code>
-          </p>
-        </form>
+  <div class="dashboard">
+    <!-- [ENCABEZADO VISTA] titulo + usuario + botones de sesion -->
+    <div class="admin-topbar">
+      <div>
+        <h1 class="dashboard-title">Panel de Administracion</h1>
+        <p class="dashboard-subtitle">
+          {{ auth.admin?.nombre }} · <strong>{{ auth.admin ? NOMBRE_ROL[auth.admin.rol] : '' }}</strong>
+        </p>
       </div>
-    </div>
 
-    <!-- PANEL DE ADMINISTRACION -->
-    <div v-else class="dashboard">
-      <!-- Top Bar del Admin -->
-      <div class="admin-topbar">
-        <div>
-          <h1 class="dashboard-title">Panel de Administración</h1>
-          <p class="dashboard-subtitle">Control de encuestas, resultados y registro de auditoría en PostgreSQL.</p>
-        </div>
-
-        <button type="button" @click="salir" class="btn btn-secondary btn-sm">
+      <div class="actions-group">
+        <!-- [BOTON CERRAR TODAS LAS SESIONES] -->
+        <button type="button" class="btn btn-secondary btn-sm" @click="salirDeTodo">
+          <MonitorX :size="15" />
+          <span>Cerrar en todos los dispositivos</span>
+        </button>
+        <!-- [BOTON CERRAR SESION] -->
+        <button type="button" class="btn btn-secondary btn-sm" @click="salir">
           <LogOut :size="15" />
-          <span>Cerrar sesión</span>
+          <span>Cerrar sesion</span>
         </button>
-      </div>
-
-      <!-- Métricas / Estadísticas rápidas -->
-      <div class="metrics-grid">
-        <div class="card metric-card">
-          <div class="metric-icon metric-indigo">
-            <Sparkles :size="20" />
-          </div>
-          <div>
-            <span class="metric-label">Total Encuestas</span>
-            <span class="metric-value">{{ encuestas.length }}</span>
-          </div>
-        </div>
-
-        <div class="card metric-card">
-          <div class="metric-icon metric-emerald">
-            <CheckCircle2 :size="20" />
-          </div>
-          <div>
-            <span class="metric-label">Encuestas Activas</span>
-            <span class="metric-value">{{ encuestasActivasCount }}</span>
-          </div>
-        </div>
-
-        <div class="card metric-card">
-          <div class="metric-icon metric-purple">
-            <History :size="20" />
-          </div>
-          <div>
-            <span class="metric-label">Registros Auditoría</span>
-            <span class="metric-value">{{ auditoria.length }}</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Alertas -->
-      <div v-if="error" class="alert alert-danger">
-        <AlertCircle :size="18" />
-        <span>{{ error }}</span>
-      </div>
-
-      <!-- Botón para mostrar/ocultar formulario de creación -->
-      <div class="action-bar">
-        <button
-          type="button"
-          class="btn btn-primary"
-          @click="mostrarFormulario = !mostrarFormulario"
-        >
-          <Plus :size="17" />
-          <span>{{ mostrarFormulario ? 'Ocultar Formulario' : 'Crear Nueva Encuesta' }}</span>
-        </button>
-      </div>
-
-      <!-- Formulario para crear -->
-      <FormularioEncuesta v-if="mostrarFormulario" @crear="crear" />
-
-      <!-- Resultados seleccionados -->
-      <ResultadosEncuesta v-if="resultados" :resultados="resultados" />
-
-      <!-- Pestañas de Vista -->
-      <div class="tabs-nav">
-        <button
-          class="tab-btn"
-          :class="{ active: pestanaActiva === 'encuestas' }"
-          @click="pestanaActiva = 'encuestas'"
-        >
-          <span>Gestión de Encuestas</span>
-          <span class="badge badge-muted">{{ encuestas.length }}</span>
-        </button>
-        <button
-          class="tab-btn"
-          :class="{ active: pestanaActiva === 'auditoria' }"
-          @click="pestanaActiva = 'auditoria'"
-        >
-          <span>Auditoría de Seguridad</span>
-          <span class="badge badge-muted">{{ auditoria.length }}</span>
-        </button>
-      </div>
-
-      <!-- TAB 1: TABLA DE ENCUESTAS -->
-      <div v-if="pestanaActiva === 'encuestas'" class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>Título</th>
-              <th>Estado</th>
-              <th>Preguntas</th>
-              <th style="text-align: right;">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="encuestas.length === 0">
-              <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 32px;">
-                No hay encuestas creadas aún. Crea la primera con el botón de arriba.
-              </td>
-            </tr>
-            <tr v-for="encuesta in encuestas" :key="encuesta.id">
-              <td>
-                <div class="encuesta-cell">
-                  <strong>{{ encuesta.titulo }}</strong>
-                  <span class="encuesta-desc-mini" v-if="encuesta.descripcion">{{ encuesta.descripcion }}</span>
-                </div>
-              </td>
-              <td>
-                <span :class="['badge', encuesta.activa ? 'badge-success' : 'badge-muted']">
-                  <span class="dot" v-if="encuesta.activa"></span>
-                  {{ encuesta.activa ? 'Activa' : 'Cerrada' }}
-                </span>
-              </td>
-              <td>
-                <span class="badge badge-muted">{{ encuesta.preguntas.length }} preguntas</span>
-              </td>
-              <td>
-                <div class="actions-group">
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-sm"
-                    @click="verResultados(encuesta)"
-                    title="Ver estadísticas y conteo"
-                  >
-                    <BarChart3 :size="15" />
-                    <span>Resultados</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-sm"
-                    @click="alternar(encuesta)"
-                    :title="encuesta.activa ? 'Cerrar encuesta' : 'Reabrir encuesta'"
-                  >
-                    <component :is="encuesta.activa ? ToggleRight : ToggleLeft" :size="15" />
-                    <span>{{ encuesta.activa ? 'Cerrar' : 'Abrir' }}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="btn btn-danger btn-sm"
-                    @click="borrar(encuesta)"
-                    title="Eliminar encuesta permanentemente"
-                  >
-                    <Trash2 :size="15" />
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- TAB 2: TABLA DE AUDITORIA -->
-      <div v-if="pestanaActiva === 'auditoria'" class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>Fecha y Hora</th>
-              <th>Acción</th>
-              <th>Actor</th>
-              <th>Resultado</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="auditoria.length === 0">
-              <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 32px;">
-                No hay registros de auditoría aún.
-              </td>
-            </tr>
-            <tr v-for="reg in auditoria" :key="reg.id">
-              <td style="font-size: 0.8125rem; color: var(--text-muted);">
-                {{ formatearFecha(reg.created_at) }}
-              </td>
-              <td>
-                <span class="badge badge-primary">{{ reg.accion }}</span>
-              </td>
-              <td>
-                <span class="actor-tag">{{ reg.actor }}</span>
-              </td>
-              <td>
-                <span :class="['badge', reg.resultado === 'ok' ? 'badge-success' : 'badge-danger']">
-                  {{ reg.resultado }}
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
       </div>
     </div>
+
+    <!-- [METRICAS] tarjetas de resumen -->
+    <div class="metrics-grid">
+      <div class="card metric-card">
+        <div class="metric-icon metric-indigo"><Sparkles :size="20" /></div>
+        <div>
+          <span class="metric-label">Total Encuestas</span>
+          <span class="metric-value">{{ admin.encuestas.length }}</span>
+        </div>
+      </div>
+      <div class="card metric-card">
+        <div class="metric-icon metric-emerald"><CheckCircle2 :size="20" /></div>
+        <div>
+          <span class="metric-label">Encuestas Activas</span>
+          <span class="metric-value">{{ admin.totalActivas }}</span>
+        </div>
+      </div>
+      <div v-if="puedeVerAuditoria" class="card metric-card">
+        <div class="metric-icon metric-purple"><History :size="20" /></div>
+        <div>
+          <span class="metric-label">Registros Auditoria</span>
+          <span class="metric-value">{{ admin.auditoria.length }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- [MENSAJE ERROR] errores del panel -->
+    <div v-if="admin.error" class="alert alert-danger" role="alert">
+      <AlertCircle :size="18" />
+      <span>{{ admin.error }}</span>
+    </div>
+
+    <!-- [MENSAJE AVISO] avisos (encuesta publicada, conflicto de version...) -->
+    <div v-if="admin.aviso" class="alert alert-success" role="status">
+      <Info :size="18" />
+      <span>{{ admin.aviso }}</span>
+      <button type="button" class="btn btn-secondary btn-sm aviso-cerrar" @click="admin.aviso = null">Entendido</button>
+    </div>
+
+    <!-- [BOTON CREAR ENCUESTA] muestra/oculta el formulario (solo roles con permiso) -->
+    <div v-if="auth.puede('encuestas:crear')" class="action-bar">
+      <button type="button" class="btn btn-primary" @click="mostrarFormulario = !mostrarFormulario">
+        <Plus :size="17" />
+        <span>{{ mostrarFormulario ? 'Ocultar Formulario' : 'Crear Nueva Encuesta' }}</span>
+      </button>
+    </div>
+
+    <!-- [FORMULARIO ENCUESTA] -->
+    <FormularioEncuesta v-if="mostrarFormulario" @crear="crear" />
+
+    <!-- [RESULTADOS] de la encuesta seleccionada -->
+    <ResultadosEncuesta
+      v-if="admin.resultadosActuales"
+      :resultados="admin.resultadosActuales"
+      @cerrar="admin.cerrarResultados()"
+    />
+
+    <!-- [PESTANAS] Encuestas / Auditoria -->
+    <div class="tabs-nav" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        class="tab-btn"
+        :class="{ active: pestanaActiva === 'encuestas' }"
+        @click="abrirPestana('encuestas')"
+      >
+        <span>Gestion de Encuestas</span>
+        <span class="badge badge-muted">{{ admin.encuestas.length }}</span>
+      </button>
+      <button
+        v-if="puedeVerAuditoria"
+        type="button"
+        role="tab"
+        class="tab-btn"
+        :class="{ active: pestanaActiva === 'auditoria' }"
+        @click="abrirPestana('auditoria')"
+      >
+        <span>Auditoria de Seguridad</span>
+        <span class="badge badge-muted">{{ admin.auditoria.length }}</span>
+      </button>
+    </div>
+
+    <!-- [TABLA ENCUESTAS] -->
+    <TablaEncuestas v-if="pestanaActiva === 'encuestas'" />
+
+    <!-- [TABLA AUDITORIA] -->
+    <TablaAuditoria v-if="pestanaActiva === 'auditoria' && puedeVerAuditoria" />
   </div>
 </template>
 
 <style scoped>
-.admin-view {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-/* Login */
-.login-wrapper {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 55vh;
-}
-
-.login-card {
-  width: 100%;
-  max-width: 420px;
-  text-align: center;
-  padding: 36px 28px;
-}
-
-.login-icon {
-  width: 54px;
-  height: 54px;
-  background-color: var(--primary-light);
-  color: var(--primary);
-  border-radius: var(--radius-lg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 16px auto;
-}
-
-.login-title {
-  font-size: 1.45rem;
-  margin-bottom: 6px;
-}
-
-.login-subtitle {
-  color: var(--text-muted);
-  font-size: 0.875rem;
-  margin-bottom: 24px;
-  line-height: 1.5;
-}
-
-.login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  text-align: left;
-}
-
-.input-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.input-label {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text-main);
-}
-
-.input-with-icon {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.icon-inside {
-  position: absolute;
-  left: 12px;
-  color: var(--text-light);
-  pointer-events: none;
-}
-
-.input-pl {
-  padding-left: 38px !important;
-}
-
-.btn-block {
-  width: 100%;
-  padding: 11px;
-  font-size: 0.9375rem;
-}
-
-.hint-text {
-  font-size: 0.78rem;
-  color: var(--text-light);
-  text-align: center;
-  margin: 4px 0 0 0;
-}
-
-.hint-text code {
-  background-color: #f1f5f9;
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
-  color: var(--primary);
-  font-weight: 600;
-}
-
-/* Dashboard */
+/* [ESTILOS] [VISTA ADMIN] */
 .dashboard {
   display: flex;
   flex-direction: column;
@@ -494,7 +196,14 @@ onMounted(async () => {
   margin: 0;
 }
 
-/* Métricas */
+.actions-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* [ESTILOS] [METRICAS] */
 .metrics-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -554,12 +263,17 @@ onMounted(async () => {
   justify-content: flex-start;
 }
 
-/* Pestañas */
+.aviso-cerrar {
+  margin-left: auto;
+}
+
+/* [ESTILOS] [PESTANAS] */
 .tabs-nav {
   display: flex;
   gap: 8px;
   border-bottom: 1px solid var(--border-color);
   padding-bottom: 2px;
+  overflow-x: auto;
 }
 
 .tab-btn {
@@ -575,6 +289,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
   transition: all 0.2s ease;
 }
 
@@ -585,30 +300,5 @@ onMounted(async () => {
 .tab-btn.active {
   color: var(--primary);
   border-bottom-color: var(--primary);
-}
-
-/* Celdas tabla */
-.encuesta-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.encuesta-desc-mini {
-  font-size: 0.8125rem;
-  color: var(--text-muted);
-}
-
-.actions-group {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
-.actor-tag {
-  font-weight: 600;
-  color: var(--text-main);
-  font-size: 0.875rem;
 }
 </style>

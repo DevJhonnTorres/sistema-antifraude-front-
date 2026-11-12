@@ -1,18 +1,37 @@
-<script setup>
-import { ShieldCheck, Vote, Lock, Server } from 'lucide-vue-next'
+<script setup lang="ts">
+// =====================================================================
+// [ENCABEZADO] [MENU NAVEGACION] [PIE DE PAGINA] Layout general
+// =====================================================================
+import { computed, type Component } from 'vue';
+import { Lock, ShieldCheck, UserRound, Vote } from 'lucide-vue-next';
+import { useAuthStore } from '../stores/auth';
+import { NOMBRE_ROL } from '../utils/permisos';
 
-const enlaces = [
+interface Enlace {
+  nombre: string;
+  ruta: string;
+  icono: Component;
+}
+
+const auth = useAuthStore();
+
+// [MENU NAVEGACION] enlaces del menu superior
+const enlaces: Enlace[] = [
   { nombre: 'Encuestas', ruta: '/', icono: Vote },
   { nombre: 'Panel de Admin', ruta: '/admin', icono: Lock },
-]
+];
+
+const sesionTexto = computed(() =>
+  auth.admin ? `${auth.admin.nombre} · ${NOMBRE_ROL[auth.admin.rol]}` : 'Conexion segura',
+);
 </script>
 
 <template>
   <div class="layout-wrapper">
-    <!-- Navbar moderna -->
+    <!-- [ENCABEZADO] barra superior -->
     <header class="navbar">
       <div class="navbar-container">
-        <!-- Logo / Marca -->
+        <!-- [ENCABEZADO] logo / marca (vuelve al inicio) -->
         <RouterLink to="/" class="brand">
           <div class="brand-icon">
             <ShieldCheck :size="22" stroke-width="2.5" />
@@ -23,42 +42,44 @@ const enlaces = [
           </div>
         </RouterLink>
 
-        <!-- Navegación central -->
-        <nav class="nav-links">
+        <!-- [MENU NAVEGACION] botones Encuestas / Panel de Admin -->
+        <nav class="nav-links" aria-label="Navegacion principal">
           <RouterLink
             v-for="enlace in enlaces"
             :key="enlace.ruta"
             :to="enlace.ruta"
             class="nav-item"
             active-class="activo"
+            :exact-active-class="enlace.ruta === '/' ? 'activo' : ''"
           >
             <component :is="enlace.icono" :size="17" />
             <span>{{ enlace.nombre }}</span>
           </RouterLink>
         </nav>
 
-        <!-- Indicador de estado local -->
-        <div class="status-indicator">
+        <!-- [ENCABEZADO] indicador de sesion: muestra el admin conectado y su rol -->
+        <div class="status-indicator" :title="sesionTexto">
           <span class="pulse-dot"></span>
-          <Server :size="14" />
-          <span class="status-text">PostgreSQL Local</span>
+          <UserRound v-if="auth.autenticado" :size="14" />
+          <ShieldCheck v-else :size="14" />
+          <span class="status-text">{{ sesionTexto }}</span>
         </div>
       </div>
     </header>
 
-    <!-- Contenido principal -->
+    <!-- [CONTENIDO] aqui se pinta la vista de la ruta actual -->
     <main class="main-content">
       <div class="content-container">
         <slot />
       </div>
     </main>
 
-    <!-- Footer minimalista -->
+    <!-- [PIE DE PAGINA] -->
     <footer class="footer">
       <div class="footer-container">
         <p class="footer-text">
-          Sistema Anti-Fraude con Auditoría Criptográfica •
-          <span>SHA-256 & Unique Constraints</span>
+          Sistema Anti-Fraude con Auditoria Criptografica •
+          <span>Huella de dispositivo · Tokens de un solo uso · Cadena SHA-256</span>
         </p>
       </div>
     </footer>
@@ -66,6 +87,7 @@ const enlaces = [
 </template>
 
 <style scoped>
+/* [ESTILOS] [ENCABEZADO] */
 .layout-wrapper {
   min-height: 100vh;
   display: flex;
@@ -73,7 +95,7 @@ const enlaces = [
   background-color: var(--bg-page);
 }
 
-/* Navbar */
+/* [ESTILOS] Navbar */
 .navbar {
   position: sticky;
   top: 0;
@@ -94,7 +116,7 @@ const enlaces = [
   gap: 16px;
 }
 
-/* Brand */
+/* [ESTILOS] Brand */
 .brand {
   display: flex;
   align-items: center;
@@ -135,7 +157,7 @@ const enlaces = [
   color: var(--primary);
 }
 
-/* Nav links */
+/* [ESTILOS] Nav links */
 .nav-links {
   display: flex;
   align-items: center;
@@ -169,7 +191,7 @@ const enlaces = [
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-/* Status indicator */
+/* [ESTILOS] Status indicator */
 .status-indicator {
   display: flex;
   align-items: center;
@@ -193,12 +215,21 @@ const enlaces = [
 }
 
 @keyframes pulse {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
-  70% { transform: scale(1); box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 5px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
 }
 
-/* Main */
+/* [ESTILOS] Main */
 .main-content {
   flex: 1;
   padding: 32px 24px;
@@ -209,7 +240,7 @@ const enlaces = [
   margin: 0 auto;
 }
 
-/* Footer */
+/* [ESTILOS] Footer */
 .footer {
   border-top: 1px solid var(--border-color);
   padding: 20px 24px;

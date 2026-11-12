@@ -1,49 +1,46 @@
-<script setup>
-import { ref, reactive, onMounted } from 'vue'
-import { getEncuesta, votar, mensajeError } from '../services/api.js'
-import { getVotanteId } from '../services/votante.js'
-import { ArrowLeft, CheckCircle2, ShieldCheck, AlertCircle, Send } from 'lucide-vue-next'
+<script setup lang="ts">
+// =====================================================================
+// [VISTA VOTAR] Formulario de votacion de una encuesta
+// Flujo: [HUELLA DIGITAL] -> [TOKEN DE VOTO] -> voto (ver stores/votante.ts)
+// =====================================================================
+import { computed, onMounted, reactive } from 'vue';
+import { AlertCircle, ArrowLeft, CheckCircle2, Fingerprint, Send, ShieldCheck } from 'lucide-vue-next';
+import { useEncuestasStore } from '../stores/encuestas';
+import { useVotanteStore } from '../stores/votante';
+import type { RespuestaVotoEnviada } from '../types/api';
 
-const props = defineProps({ id: { type: String, required: true } })
+const props = defineProps<{ id: string }>();
 
-const encuesta = ref(null)
-const cargando = ref(true)
-const enviando = ref(false)
-const error = ref('')
-const enviado = ref(false)
+const encuestas = useEncuestasStore();
+const votante = useVotanteStore();
 
-const respuestas = reactive({})
+// [OPCIONES DE RESPUESTA] pregunta_id -> opcion elegida
+const respuestas = reactive<Record<string, string>>({});
 
-async function cargarEncuesta(){
-  try{
-    encuesta.value = await getEncuesta(props.id)
-  }catch(e){
-    error.value = mensajeError(e)
-  }finally{
-    cargando.value = false
-  }
-}
+const encuesta = computed(() => encuestas.porId[props.id] ?? null);
+const estadoCarga = computed(() => (encuesta.value ? 'listo' : (encuestas.estadoDetalle[props.id] ?? 'cargando')));
+const registro = computed(() => votante.votadas[props.id] ?? null);
+const completas = computed(() => encuesta.value?.preguntas.every((p) => respuestas[p.id] !== undefined) ?? false);
 
-async function enviarVoto(){
-  error.value = ''
-  enviando.value = true
-  const lista = encuesta.value.preguntas.map((p) => ({ pregunta_id: p.id, opcion: respuestas[p.id] }))
-  try{
-    await votar(props.id, getVotanteId(), lista)
-    enviado.value = true
-  }catch(e){
-    error.value = mensajeError(e)
-  }finally{
-    enviando.value = false
-  }
-}
+// [BOTON ENVIAR VOTO]
+const enviarVoto = async (): Promise<void> => {
+  if (!encuesta.value || !completas.value) return;
+  const lista: RespuestaVotoEnviada[] = encuesta.value.preguntas.map((p) => ({
+    pregunta_id: p.id,
+    opcion: respuestas[p.id] ?? '',
+  }));
+  await votante.enviarVoto(props.id, lista);
+};
 
-onMounted(cargarEncuesta)
+onMounted(() => {
+  votante.reiniciarEnvio();
+  void encuestas.cargarDetalle(props.id);
+});
 </script>
 
 <template>
   <div class="votar-view">
-    <!-- Boton Volver -->
+    <!-- [BOTON VOLVER] regresa a la lista de encuestas -->
     <div class="nav-back">
       <RouterLink to="/" class="btn btn-secondary btn-sm">
         <ArrowLeft :size="16" />
@@ -51,67 +48,77 @@ onMounted(cargarEncuesta)
       </RouterLink>
     </div>
 
-    <!-- Cargando -->
-    <div v-if="cargando" class="state-container">
+    <!-- [CARGANDO] -->
+    <div v-if="estadoCarga === 'cargando'" class="state-container">
       <div class="spinner"></div>
-      <p class="state-text">Cargando formulario de votación...</p>
+      <p class="state-text">Cargando formulario de votacion...</p>
     </div>
 
-    <!-- Error al cargar -->
-    <div v-else-if="error && !encuesta" class="alert alert-danger">
+    <!-- [MENSAJE ERROR] la encuesta no existe o esta cerrada -->
+    <div v-else-if="!encuesta" class="alert alert-danger" role="alert">
       <AlertCircle :size="18" />
-      <span>{{ error }}</span>
+      <span>{{ encuestas.error ?? 'Encuesta no encontrada' }}</span>
     </div>
 
-    <!-- Estado: Voto Exitoso -->
-    <div v-else-if="enviado" class="card success-card">
+    <!-- [VOTO EXITOSO] / [YA VOTASTE] confirmacion con comprobante -->
+    <div v-else-if="registro" class="card success-card">
       <div class="success-icon-wrapper">
         <CheckCircle2 :size="48" />
       </div>
-      <h2>¡Voto Registrado con Éxito!</h2>
+      <h2>{{ votante.estadoEnvio === 'listo' ? '¡Voto registrado con exito!' : 'Ya votaste en esta encuesta' }}</h2>
       <p class="success-desc">
-        Tu voto para <strong>"{{ encuesta?.titulo }}"</strong> fue almacenado de manera segura en la base de datos PostgreSQL local.
+        Tu voto para <strong>"{{ encuesta.titulo }}"</strong> quedo registrado de forma segura.
       </p>
+
+      <!-- [COMPROBANTE] identificador del voto para verificarlo luego -->
+      <div v-if="registro.comprobante" class="security-note">
+        <Fingerprint :size="18" />
+        <div>
+          <strong>Comprobante de voto</strong>
+          <p>
+            <code>{{ registro.comprobante }}</code>
+          </p>
+        </div>
+      </div>
 
       <div class="security-note">
         <ShieldCheck :size="18" />
         <div>
-          <strong>Protección Anti-Fraude Activa</strong>
-          <p>Tu identificador de votante ya quedó asociado a esta encuesta. Si intentas votar de nuevo, la base de datos rechazará automáticamente el duplicado.</p>
+          <strong>Proteccion Anti-Fraude Activa</strong>
+          <p>
+            Este dispositivo quedo asociado a la encuesta mediante su huella digital. Un segundo intento sera rechazado
+            y registrado en la auditoria.
+          </p>
         </div>
       </div>
 
       <RouterLink to="/" class="btn btn-primary">
         <ArrowLeft :size="16" />
-        <span>Explorar más encuestas</span>
+        <span>Explorar mas encuestas</span>
       </RouterLink>
     </div>
 
-    <!-- Formulario de Votacion -->
-    <form v-else @submit.prevent="enviarVoto" class="voting-form">
-      <!-- Encabezado de la Encuesta -->
+    <!-- [FORMULARIO VOTO] -->
+    <form v-else class="voting-form" @submit.prevent="enviarVoto">
+      <!-- [ENCABEZADO VISTA] titulo de la encuesta -->
       <div class="card survey-header-card">
         <div class="survey-badge">
           <ShieldCheck :size="14" />
-          <span>Votación Oficial</span>
+          <span>Votacion Oficial</span>
         </div>
         <h1 class="survey-title">{{ encuesta.titulo }}</h1>
-        <p class="survey-description" v-if="encuesta.descripcion">{{ encuesta.descripcion }}</p>
+        <p v-if="encuesta.descripcion" class="survey-description">{{ encuesta.descripcion }}</p>
       </div>
 
-      <!-- Preguntas -->
+      <!-- [PREGUNTAS] una tarjeta por pregunta -->
       <div class="questions-list">
-        <div
-          v-for="(pregunta, index) in encuesta.preguntas"
-          :key="pregunta.id"
-          class="card question-card"
-        >
+        <fieldset v-for="(pregunta, index) in encuesta.preguntas" :key="pregunta.id" class="card question-card">
           <div class="question-header">
             <span class="question-index">Pregunta {{ index + 1 }} de {{ encuesta.preguntas.length }}</span>
-            <h3 class="question-text">{{ pregunta.texto }}</h3>
+            <legend class="question-text">{{ pregunta.texto }}</legend>
           </div>
 
-          <!-- Opciones con tarjetas interactivas -->
+          <!-- [OPCIONES DE RESPUESTA] botones de opcion (radio) -->
           <div class="options-container">
             <label
               v-for="opcion in pregunta.opciones"
@@ -119,33 +126,39 @@ onMounted(cargarEncuesta)
               :class="['option-pill', { 'option-selected': respuestas[pregunta.id] === opcion }]"
             >
               <input
+                v-model="respuestas[pregunta.id]"
                 type="radio"
                 :name="pregunta.id"
                 :value="opcion"
-                v-model="respuestas[pregunta.id]"
                 required
                 class="hidden-radio"
               />
               <span class="radio-indicator">
-                <span class="inner-circle" v-if="respuestas[pregunta.id] === opcion"></span>
+                <span v-if="respuestas[pregunta.id] === opcion" class="inner-circle"></span>
               </span>
               <span class="option-label">{{ opcion }}</span>
             </label>
           </div>
-        </div>
+        </fieldset>
       </div>
 
-      <!-- Error al enviar -->
-      <div v-if="error" class="alert alert-danger">
+      <!-- [MENSAJE ERROR] rechazo del voto (ya voto, red no permitida, riesgo alto...) -->
+      <div v-if="votante.estadoEnvio === 'error'" class="alert alert-danger" role="alert">
         <AlertCircle :size="18" />
-        <span>{{ error }}</span>
+        <span>{{ votante.error }}</span>
       </div>
 
-      <!-- Boton de Envio -->
+      <!-- [BOTON ENVIAR VOTO] -->
       <div class="submit-container">
-        <button type="submit" class="btn btn-primary btn-submit" :disabled="enviando">
+        <button
+          type="submit"
+          class="btn btn-primary btn-submit"
+          :disabled="votante.estadoEnvio === 'cargando' || !completas"
+        >
           <Send :size="17" />
-          <span>{{ enviando ? 'Registrando voto...' : 'Confirmar y Enviar Voto' }}</span>
+          <span>{{
+            votante.estadoEnvio === 'cargando' ? 'Verificando y registrando...' : 'Confirmar y Enviar Voto'
+          }}</span>
         </button>
       </div>
     </form>
@@ -153,6 +166,7 @@ onMounted(cargarEncuesta)
 </template>
 
 <style scoped>
+/* [ESTILOS] [VISTA VOTAR] */
 .votar-view {
   max-width: 680px;
   margin: 0 auto;
@@ -166,7 +180,7 @@ onMounted(cargarEncuesta)
   justify-content: flex-start;
 }
 
-/* Spinner */
+/* [ESTILOS] Spinner */
 .state-container {
   display: flex;
   flex-direction: column;
@@ -186,14 +200,16 @@ onMounted(cargarEncuesta)
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .state-text {
   color: var(--text-muted);
 }
 
-/* Header de la Encuesta */
+/* [ESTILOS] Header de la Encuesta */
 .survey-header-card {
   display: flex;
   flex-direction: column;
@@ -228,7 +244,7 @@ onMounted(cargarEncuesta)
   margin: 0;
 }
 
-/* Lista de Preguntas */
+/* [ESTILOS] Lista de Preguntas */
 .questions-list {
   display: flex;
   flex-direction: column;
@@ -258,7 +274,7 @@ onMounted(cargarEncuesta)
   line-height: 1.4;
 }
 
-/* Opciones tipo Tarjeta / Pill */
+/* [ESTILOS] Opciones tipo Tarjeta / Pill */
 .options-container {
   display: flex;
   flex-direction: column;
@@ -328,7 +344,7 @@ onMounted(cargarEncuesta)
   color: var(--primary);
 }
 
-/* Submit */
+/* [ESTILOS] Submit */
 .submit-container {
   display: flex;
   justify-content: flex-end;
@@ -341,7 +357,7 @@ onMounted(cargarEncuesta)
   border-radius: var(--radius-md);
 }
 
-/* Success Card */
+/* [ESTILOS] Success Card */
 .success-card {
   text-align: center;
   padding: 48px 32px;
@@ -396,5 +412,20 @@ onMounted(cargarEncuesta)
   color: var(--primary);
   flex-shrink: 0;
   margin-top: 2px;
+}
+
+/* [ESTILOS] [PREGUNTAS] fieldset sin estilos del navegador */
+fieldset.question-card {
+  margin: 0;
+  min-width: 0;
+}
+
+legend.question-text {
+  padding: 0;
+}
+
+.security-note code {
+  font-size: 0.78rem;
+  word-break: break-all;
 }
 </style>

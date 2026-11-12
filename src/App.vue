@@ -1,9 +1,10 @@
-<script setup>
-import MainLayout from './layouts/MainLayout.vue'
+<script setup lang="ts">
+// [CONFIGURACION] componente raiz
+import MainLayout from './layouts/MainLayout.vue';
 </script>
 
 <template>
-  <!-- el layout pone el encabezado; la vista de la ruta actual va en su slot -->
+  <!-- [ENCABEZADO] [PIE DE PAGINA] el layout pone el encabezado y el pie; la vista de la ruta actual va en su slot -->
   <MainLayout>
     <RouterView />
   </MainLayout>
