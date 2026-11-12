@@ -1,182 +1,54 @@
-# sistema-antifraude-front
+# sistema-antifraude-frontend
 
-Frontend en Vue 3 + Vite para un sistema de **encuestas anti-fraude con auditoría**. Consume la API de [sistema-antifraude-backend](https://github.com/DevJhonnTorres/sistema-antifraude-backend).
-
-Tiene dos vistas:
-
-- **Votante:** ve las encuestas activas y vota. No necesita cuenta.
-- **Admin:** entra con una clave y administra encuestas, resultados y auditoría.
+Frontend en **Vue 3 + Pinia + TypeScript estricto (sin `any`)** del sistema de encuestas anti-fraude con auditoría (proyecto #18). Consume la API de [sistema-antifraude-backend](https://github.com/DevJhonnTorres/sistema-antifraude-backend).
 
 ## Uso
 
 ```bash
-# 1. levantar el backend (en el otro repo) en http://localhost:3000
-# 2. levantar el front
 npm install
-npm run dev
+cp .env.example .env
+npm run dev        # http://localhost:5173 (el backend debe correr en :3000)
+npm test           # pruebas con Vitest
+npm run build      # vue-tsc (tipos estrictos) + build de producción
 ```
 
-En desarrollo, Vite redirige `/api` al backend (ver `vite.config.js`).
-En producción define `VITE_API_URL` con la URL del backend (ver `.env.example`).
+## Cómo se cumple cada lineamiento
 
-## Estructura
-
-```
-├── public/        # Estáticos
-└── src/
-    ├── components/
-    │   ├── FormularioEncuesta.vue   # Crear encuesta (admin)
-    │   └── ResultadosEncuesta.vue   # Conteo de votos (admin)
-    ├── layouts/
-    │   └── MainLayout.vue           # Encabezado con los enlaces
-    ├── router/
-    │   └── index.js                 # Rutas de votante y admin
-    ├── services/
-    │   ├── api.js                   # Llamadas al backend con axios
-    │   └── votante.js               # Identificador de votante en el navegador
-    └── views/
-        ├── EncuestasView.vue        # Votante: lista de encuestas activas
-        ├── VotarView.vue            # Votante: responder y enviar el voto
-        └── AdminView.vue            # Admin: login, panel, auditoría
-```
-
-## Mapa de navegación
-
-```mermaid
-flowchart LR
-    H[Encabezado] --> E["/ <br/>Encuestas activas"]
-    H --> AD["/admin <br/>Administración"]
-    E -->|Votar| V["/votar/:id <br/>Formulario de voto"]
-    V -->|Enviar| G["¡Gracias por votar!"]
-    G -->|Volver| E
-    AD -->|Clave correcta| P[Panel de admin]
-    AD -->|Clave incorrecta| AD
-    P -->|Salir| AD
-```
-
-## Vista de votante
-
-### Lista de encuestas (`/`)
-
-```
-┌──────────────────────────────────────────────────────┐
-│        [ Encuestas ]   [ Admin ]                     │  ← encabezado
-├──────────────────────────────────────────────────────┤
-│  Encuestas activas                                   │
-│                                                      │
-│  ┌────────────────────────────────────────────────┐  │
-│  │ Título de la encuesta                          │  │
-│  │ Descripción corta                              │  │
-│  │ Preguntas: 3                                   │  │
-│  │ Votar  →                                       │  │
-│  └────────────────────────────────────────────────┘  │
-│                                                      │
-│  ┌────────────────────────────────────────────────┐  │
-│  │ Otra encuesta                                  │  │
-│  │ Preguntas: 1                                   │  │
-│  │ Votar  →                                       │  │
-│  └────────────────────────────────────────────────┘  │
-│                                                      │
-│  (si no hay encuestas: "No hay encuestas activas")   │
-└──────────────────────────────────────────────────────┘
-```
-
-### Formulario de voto (`/votar/:id`)
-
-```
-┌──────────────────────────────────────────────────────┐
-│        [ Encuestas ]   [ Admin ]                     │
-├──────────────────────────────────────────────────────┤
-│  Título de la encuesta                               │
-│  Descripción                                         │
-│                                                      │
-│  ┌─ ¿Pregunta 1? ─────────────────────────────────┐  │
-│  │  ( ) Opción A                                  │  │
-│  │  ( ) Opción B                                  │  │
-│  └────────────────────────────────────────────────┘  │
-│                                                      │
-│  ┌─ ¿Pregunta 2? ─────────────────────────────────┐  │
-│  │  ( ) Opción C                                  │  │
-│  │  ( ) Opción D                                  │  │
-│  └────────────────────────────────────────────────┘  │
-│                                                      │
-│  [ Enviar voto ]                                     │
-│  Error: "Ya votaste en esta encuesta"                │  ← si el backend rechaza
-└──────────────────────────────────────────────────────┘
-
-Después de enviar:
-
-┌──────────────────────────────────────────────────────┐
-│  ¡Gracias por votar!                                 │
-│  Tu voto quedó registrado.                           │
-│  Volver a las encuestas                              │
-└──────────────────────────────────────────────────────┘
-```
-
-## Vista de admin
-
-### Login (`/admin`, sin sesión)
-
-```
-┌──────────────────────────────────────────────────────┐
-│        [ Encuestas ]   [ Admin ]                     │
-├──────────────────────────────────────────────────────┤
-│  Administración                                      │
-│                                                      │
-│  [ Clave de admin          ]  [ Entrar ]             │
-│  Error: "Clave incorrecta"                           │  ← si falla
-└──────────────────────────────────────────────────────┘
-```
-
-### Panel (`/admin`, con sesión)
-
-```
-┌──────────────────────────────────────────────────────┐
-│        [ Encuestas ]   [ Admin ]                     │
-├──────────────────────────────────────────────────────┤
-│  Administración                       [ Salir ]      │
-│                                                      │
-│  Nueva encuesta                                      │
-│  [ Título                              ]             │
-│  [ Descripción                         ]             │
-│  Pregunta 1                                          │
-│  [ Texto de la pregunta                ]             │
-│  [ Opciones separadas por coma         ]  [ Quitar ] │
-│  [ Agregar pregunta ]   [ Crear encuesta ]           │
-│                                                      │
-│  Encuestas                                           │
-│  ┌──────────────┬─────────┬──────────┬─────────────┐ │
-│  │ Título       │ Estado  │ Preguntas│ Acciones    │ │
-│  ├──────────────┼─────────┼──────────┼─────────────┤ │
-│  │ Encuesta 1   │ Activa  │    3     │ [Cerrar]    │ │
-│  │              │         │          │ [Resultados]│ │
-│  │              │         │          │ [Eliminar]  │ │
-│  ├──────────────┼─────────┼──────────┼─────────────┤ │
-│  │ Encuesta 2   │ Cerrada │    1     │ [Abrir]     │ │
-│  └──────────────┴─────────┴──────────┴─────────────┘ │
-│                                                      │
-│  Resultados: Encuesta 1          (al pulsar)         │
-│  Total de votos: 12                                  │
-│  ¿Pregunta 1?                                        │
-│    - Opción A: 7                                     │
-│    - Opción B: 5                                     │
-│                                                      │
-│  Auditoría                                           │
-│  ┌─────────────┬──────────────┬───────────┬────────┐ │
-│  │ Fecha       │ Acción       │ Actor     │ Estado │ │
-│  ├─────────────┼──────────────┼───────────┼────────┤ │
-│  │ 24/10 10:02 │ votar        │ votante   │ ok     │ │
-│  │ 24/10 10:01 │ votar        │ votante   │ rechaz.│ │
-│  │ 24/10 09:58 │ login_admin  │ admin     │ ok     │ │
-│  └─────────────┴──────────────┴───────────┴────────┘ │
-└──────────────────────────────────────────────────────┘
-```
-
-## Cómo se guardan los datos en el navegador
-
-| Dato | Dónde | Para qué |
+| Lineamiento | Implementación | Dónde |
 | --- | --- | --- |
-| `votanteId` | `localStorage` | Identifica al votante anónimo en su navegador |
-| `adminToken` | `sessionStorage` | Sesión de admin mientras la pestaña esté abierta |
+| TypeScript de punta a punta | Contratos de la API tipados, `strict` + `noUncheckedIndexedAccess`, cero `any`; `vue-tsc` corre en cada build | `src/types/api.ts` |
+| Access Token en memoria | Vive solo en la tienda `auth` (no se persiste). Al recargar se recupera con `/auth/refresh` usando la cookie HttpOnly | `src/stores/auth.ts` |
+| Pinia normalizado | `porId` + `ids` en encuestas y panel admin; estado `inactivo/cargando/listo/error` explícito por sección; caché de 30 s en la lista pública | `src/stores/*` |
+| Persistencia selectiva | Solo se guarda en `localStorage` en qué encuestas ya votó el navegador (con validación al leer). Nunca tokens | `src/stores/votante.ts`, `src/utils/persistencia.ts` |
+| Navigation Guards asíncronos | `beforeEach` espera a recuperar la sesión y revisa el permiso del rol antes de entrar a `/admin` | `src/router/index.ts` |
+| Axios tipado con interceptores y reintentos | Agrega `Authorization` y `x-correlation-id`; ante 401 refresca **una sola vez** aunque fallen varias peticiones a la vez; reintenta GET con espera exponencial ante fallas de red o 502/503/504 | `src/services/http.ts` |
+| Fingerprinting (#18) | SHA-256 de Canvas + WebGL + entorno, con Web Crypto. Se envían también señales (`webdriver`, canvas y WebGL disponibles) para el puntaje de riesgo | `src/services/huella.ts` |
+| Flujo de voto con token de un solo uso | Huella → pedir token → votar → guardar comprobante | `src/stores/votante.ts` |
+| Bloqueo optimista guiado | Si otro admin cambió la encuesta (409), se recarga la versión actual y se explica qué pasó | `src/stores/admin.ts → alternarEstado` |
+| Sin prop-drilling | Las tablas leen y modifican Pinia directamente | `src/components/Tabla*.vue` |
 
-El front nunca habla directo con Supabase. La clave de admin y la service key viven solo en el backend.
+## Índice de etiquetas (para buscar con Cmd + F)
+
+Todo está comentado con etiquetas entre corchetes, **sin tildes**. En las plantillas van como `<!-- [BOTON ENVIAR VOTO] -->` y en CSS como `/* [ESTILOS] ... */`.
+
+| Etiqueta | Qué encuentras |
+| --- | --- |
+| `[BOTON VOTAR]`, `[BOTON ENVIAR VOTO]`, `[BOTON VOLVER]` | Botones del votante |
+| `[BOTON CREAR ENCUESTA]`, `[BOTON PUBLICAR ENCUESTA]`, `[BOTON AGREGAR PREGUNTA]`, `[BOTON ELIMINAR PREGUNTA]` | Formulario de encuesta |
+| `[BOTON RESULTADOS]`, `[BOTON ABRIR CERRAR ENCUESTA]`, `[BOTON ELIMINAR ENCUESTA]`, `[BOTON CERRAR RESULTADOS]` | Tabla de encuestas |
+| `[BOTON VERIFICAR AUDITORIA]`, `[BOTON ACTUALIZAR AUDITORIA]`, `[FILTROS AUDITORIA]` | Pestaña de auditoría |
+| `[BOTON INICIAR SESION]`, `[BOTON CERRAR SESION]`, `[BOTON CERRAR TODAS LAS SESIONES]` | Sesión de admin |
+| `[FORMULARIO LOGIN]`, `[FORMULARIO ENCUESTA]`, `[FORMULARIO VOTO]`, `[CAMPO ...]` | Formularios y sus campos |
+| `[VISTA ENCUESTAS]`, `[VISTA VOTAR]`, `[VISTA LOGIN]`, `[VISTA ADMIN]` | Pantallas |
+| `[TARJETA ENCUESTA]`, `[TABLA ENCUESTAS]`, `[TABLA AUDITORIA]`, `[RESULTADOS]`, `[METRICAS]`, `[PESTANAS]` | Partes de la interfaz |
+| `[ENCABEZADO]`, `[MENU NAVEGACION]`, `[PIE DE PAGINA]` | Layout |
+| `[MENSAJE ERROR]`, `[MENSAJE AVISO]`, `[CARGANDO]`, `[ESTADO VACIO]` | Estados visuales |
+| `[TIENDA PINIA]`, `[ESTADO CARGA]`, `[CACHE]` | Estado global |
+| `[API]`, `[INTERCEPTOR]`, `[REINTENTOS]`, `[ERRORES]` | Comunicación con el backend |
+| `[AUTENTICACION]`, `[TOKEN ACCESO]`, `[TOKEN REFRESCO]`, `[GUARDIA DE NAVEGACION]`, `[ROLES Y PERMISOS]` | Seguridad |
+| `[HUELLA DIGITAL]`, `[TOKEN DE VOTO]`, `[ANTI-FRAUDE]`, `[CIDR]`, `[BLOQUEO OPTIMISTA]` | Reglas del proyecto #18 |
+| `[ESTILOS]`, `[ESTILOS GLOBALES]` | CSS |
+
+## Despliegue (Vercel)
+
+La cookie del refresh token es `SameSite=Strict`, así que el front y la API deben compartir origen. Por eso `vercel.json` reescribe `/api/*` hacia el backend: **reemplaza `REEMPLAZAR-CON-URL-DEL-BACKEND` por la URL real del backend** y deja `VITE_API_URL=/api`.
