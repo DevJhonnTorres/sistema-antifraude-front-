@@ -1,100 +1,111 @@
-<script setup>
-import { ref, onMounted } from 'vue'
-import { getEncuestas, mensajeError } from '../services/api.js'
-import { Vote, ArrowRight, HelpCircle, Calendar, ShieldCheck, AlertCircle } from 'lucide-vue-next'
+<script setup lang="ts">
+// =====================================================================
+// [VISTA ENCUESTAS] Lista publica de encuestas activas (votante)
+// =====================================================================
+import { onMounted } from 'vue';
+import {
+  AlertCircle,
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  HelpCircle,
+  RefreshCw,
+  ShieldCheck,
+  Vote,
+} from 'lucide-vue-next';
+import { useEncuestasStore } from '../stores/encuestas';
+import { useVotanteStore } from '../stores/votante';
+import { formatearFechaCorta } from '../utils/formato';
 
-const encuestas = ref([])
-const cargando = ref(true)
-const error = ref('')
+const encuestas = useEncuestasStore();
+const votante = useVotanteStore();
 
-async function cargarEncuestas(){
-  try{
-    encuestas.value = await getEncuestas()
-  }catch(e){
-    error.value = mensajeError(e)
-  }finally{
-    cargando.value = false
-  }
-}
-
-function formatearFecha(isoString){
-  if (!isoString) return ''
-  const d = new Date(isoString)
-  return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
-}
-
-onMounted(cargarEncuestas)
+// [BASE DE DATOS] al entrar se cargan las encuestas (usa cache de 30 s)
+onMounted(() => encuestas.cargarLista());
 </script>
 
 <template>
   <div class="encuestas-view">
-    <!-- Hero Header -->
+    <!-- [ENCABEZADO VISTA] titulo y descripcion -->
     <div class="hero-section">
       <div class="hero-badge">
         <ShieldCheck :size="15" />
-        <span>Votación Verificada Anti-Fraude</span>
+        <span>Votacion Verificada Anti-Fraude</span>
       </div>
       <h1 class="hero-title">Encuestas Disponibles</h1>
       <p class="hero-subtitle">
-        Participa de manera segura y transparente. El sistema garantiza exactamente un voto por participante y audita cada acción.
+        Participa de manera segura y transparente. Cada dispositivo vota una sola vez con un token criptografico y cada
+        accion queda auditada.
       </p>
+      <!-- [BOTON ACTUALIZAR LISTA] fuerza recargar ignorando la cache -->
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm"
+        :disabled="encuestas.estadoLista === 'cargando'"
+        @click="encuestas.cargarLista({ forzar: true })"
+      >
+        <RefreshCw :size="14" />
+        <span>Actualizar</span>
+      </button>
     </div>
 
-    <!-- Estado: Cargando -->
-    <div v-if="cargando" class="state-container">
+    <!-- [CARGANDO] spinner mientras llega la lista -->
+    <div v-if="encuestas.estadoLista === 'cargando' && encuestas.lista.length === 0" class="state-container">
       <div class="spinner"></div>
-      <p class="state-text">Consultando base de datos PostgreSQL...</p>
+      <p class="state-text">Consultando encuestas...</p>
     </div>
 
-    <!-- Estado: Error -->
-    <div v-else-if="error" class="alert alert-danger">
+    <!-- [MENSAJE ERROR] fallo al cargar -->
+    <div v-else-if="encuestas.estadoLista === 'error'" class="alert alert-danger" role="alert">
       <AlertCircle :size="18" />
-      <span>{{ error }}</span>
+      <span>{{ encuestas.error }}</span>
     </div>
 
-    <!-- Estado: Vacio -->
-    <div v-else-if="encuestas.length === 0" class="empty-state card">
+    <!-- [ESTADO VACIO] no hay encuestas activas -->
+    <div v-else-if="encuestas.lista.length === 0" class="empty-state card">
       <div class="empty-icon">
         <Vote :size="36" />
       </div>
       <h3>No hay encuestas activas</h3>
-      <p>Actualmente no hay ninguna votación abierta. Si eres administrador, puedes crear una desde el panel de gestión.</p>
-      <RouterLink to="/admin" class="btn btn-primary">
-        Ir al Panel de Admin
-      </RouterLink>
+      <p>Actualmente no hay ninguna votacion abierta. Si eres administrador, puedes crear una desde el panel.</p>
+      <RouterLink to="/admin" class="btn btn-primary">Ir al Panel de Admin</RouterLink>
     </div>
 
-    <!-- Grid de Encuestas -->
+    <!-- [LISTA ENCUESTAS] grilla de tarjetas -->
     <div v-else class="encuestas-grid">
-      <div
-        v-for="encuesta in encuestas"
-        :key="encuesta.id"
-        class="card card-hover encuesta-card"
-      >
+      <!-- [TARJETA ENCUESTA] una por encuesta -->
+      <div v-for="encuesta in encuestas.lista" :key="encuesta.id" class="card card-hover encuesta-card">
         <div class="card-header">
-          <span class="badge badge-success">
+          <span v-if="votante.yaVoto(encuesta.id)" class="badge badge-primary">
+            <CheckCircle2 :size="13" />
+            Ya votaste
+          </span>
+          <span v-else class="badge badge-success">
             <span class="dot"></span>
             Activa
           </span>
-          <span class="fecha-badge" v-if="encuesta.created_at">
+          <span class="fecha-badge">
             <Calendar :size="13" />
-            {{ formatearFecha(encuesta.created_at) }}
+            {{ formatearFechaCorta(encuesta.created_at) }}
           </span>
         </div>
 
         <div class="card-body">
           <h2 class="encuesta-titulo">{{ encuesta.titulo }}</h2>
-          <p class="encuesta-desc">{{ encuesta.descripcion || 'Sin descripción adicional.' }}</p>
+          <p class="encuesta-desc">{{ encuesta.descripcion || 'Sin descripcion adicional.' }}</p>
         </div>
 
         <div class="card-footer">
           <div class="preguntas-count">
             <HelpCircle :size="16" />
-            <span>{{ encuesta.preguntas.length }} {{ encuesta.preguntas.length === 1 ? 'pregunta' : 'preguntas' }}</span>
+            <span>
+              {{ encuesta.preguntas.length }} {{ encuesta.preguntas.length === 1 ? 'pregunta' : 'preguntas' }}
+            </span>
           </div>
 
+          <!-- [BOTON VOTAR] abre el formulario de la encuesta -->
           <RouterLink :to="`/votar/${encuesta.id}`" class="btn btn-primary btn-sm">
-            <span>Votar ahora</span>
+            <span>{{ votante.yaVoto(encuesta.id) ? 'Ver encuesta' : 'Votar ahora' }}</span>
             <ArrowRight :size="15" />
           </RouterLink>
         </div>
@@ -104,13 +115,14 @@ onMounted(cargarEncuestas)
 </template>
 
 <style scoped>
+/* [ESTILOS] [VISTA ENCUESTAS] */
 .encuestas-view {
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
-/* Hero Section */
+/* [ESTILOS] Hero Section */
 .hero-section {
   text-align: center;
   max-width: 650px;
@@ -142,7 +154,7 @@ onMounted(cargarEncuestas)
   line-height: 1.6;
 }
 
-/* Spinner & Estados */
+/* [ESTILOS] Spinner & Estados */
 .state-container {
   display: flex;
   flex-direction: column;
@@ -162,7 +174,9 @@ onMounted(cargarEncuestas)
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .state-text {
@@ -170,7 +184,7 @@ onMounted(cargarEncuestas)
   font-size: 0.9375rem;
 }
 
-/* Estado Vacío */
+/* [ESTILOS] Estado Vacío */
 .empty-state {
   text-align: center;
   padding: 48px 24px;
@@ -203,7 +217,7 @@ onMounted(cargarEncuestas)
   margin: 0 0 8px 0;
 }
 
-/* Grid de Encuestas */
+/* [ESTILOS] Grid de Encuestas */
 .encuestas-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
