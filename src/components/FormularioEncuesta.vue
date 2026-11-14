@@ -58,6 +58,7 @@ const enviar = (): void => {
 
   emit('crear', {
     titulo: nueva.titulo.trim(),
+    nombre: nueva.nombre.trim(), // [CAMPO NOMBRE] el backend lo vuelve a validar con Zod
     descripcion: nueva.descripcion.trim(),
     redes_permitidas: separarPorComas(nueva.redes),
     preguntas: nueva.preguntas.map((p) => ({ texto: p.texto.trim(), opciones: separarPorComas(p.opciones) })),

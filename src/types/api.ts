@@ -48,6 +48,7 @@ export interface EncuestaAdmin extends EncuestaPublica {
 
 export interface NuevaEncuesta {
   titulo: string;
+  nombre: string; // [CAMPO NOMBRE] entre 3 y 15 caracteres
   descripcion: string;
   redes_permitidas: string[];
   preguntas: { texto: string; opciones: string[] }[];
