@@ -3,7 +3,7 @@
 // [FORMULARIO ENCUESTA] Crear una encuesta nueva (admin)
 // Emite "crear" con los datos ya limpios; la validacion final la hace el backend (Zod).
 // =====================================================================
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
 import { Network, Plus, PlusCircle, Sparkles, Trash2 } from 'lucide-vue-next';
 import type { NuevaEncuesta } from '../types/api';
 
@@ -19,6 +19,7 @@ const nuevaPregunta = (opciones = 'Si, No'): PreguntaFormulario => ({ texto: '',
 const nueva = reactive({
   titulo: '',
   descripcion: '',
+  nombre: '',
   redes: '', // [CIDR] texto separado por comas
   preguntas: [nuevaPregunta()] as PreguntaFormulario[],
 });
@@ -40,8 +41,21 @@ const quitarPregunta = (indice: number): void => {
   if (nueva.preguntas.length > 1) nueva.preguntas.splice(indice, 1);
 };
 
+// [VALIDACION] [CAMPO NOMBRE] limites de largo del nombre
+const NOMBRE_MIN = 3;
+const NOMBRE_MAX = 15;
+const errorNombre = ref<string | null>(null);
+
 // [BOTON PUBLICAR ENCUESTA]
 const enviar = (): void => {
+  // [VALIDACION] [CAMPO NOMBRE] respaldo por si se salta el minlength/maxlength del HTML
+  const largo = nueva.nombre.trim().length;
+  if (largo < NOMBRE_MIN || largo > NOMBRE_MAX) {
+    errorNombre.value = `El nombre debe tener entre ${NOMBRE_MIN} y ${NOMBRE_MAX} caracteres`;
+    return; // no se publica la encuesta
+  }
+  errorNombre.value = null;
+
   emit('crear', {
     titulo: nueva.titulo.trim(),
     descripcion: nueva.descripcion.trim(),
@@ -51,6 +65,7 @@ const enviar = (): void => {
   nueva.titulo = '';
   nueva.descripcion = '';
   nueva.redes = '';
+  nueva.nombre = '';
   nueva.preguntas = [nuevaPregunta()];
 };
 </script>
@@ -93,6 +108,22 @@ const enviar = (): void => {
           maxlength="1000"
           placeholder="Ej: Un voto por estudiante."
         />
+      </div>
+      <!-- [CAMPO NOMBRE] entre 3 y 15 caracteres -->
+      <div class="field-group">
+        <label class="field-label" for="nombre">Nombre *</label>
+        <input
+          id="nombre"
+          v-model.trim="nueva.nombre"
+          class="input-text"
+          :minlength="NOMBRE_MIN"
+          :maxlength="NOMBRE_MAX"
+          placeholder="Ej: Delegado 2026"
+          required
+        />
+        <span class="field-hint">{{ nueva.nombre.length }}/{{ NOMBRE_MAX }} caracteres (minimo {{ NOMBRE_MIN }})</span>
+        <!-- [MENSAJE ERROR] [CAMPO NOMBRE] -->
+        <span v-if="errorNombre" class="field-error" role="alert">{{ errorNombre }}</span>
       </div>
 
       <!-- [CAMPO REDES PERMITIDAS] [CIDR] -->
@@ -340,6 +371,12 @@ const enviar = (): void => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+/* [MENSAJE ERROR] [CAMPO NOMBRE] */
+.field-error {
+  font-size: 0.8rem;
+  color: var(--danger);
 }
 
 .field-hint {
