@@ -4,18 +4,23 @@
 // =====================================================================
 import { reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { AlertCircle, KeyRound, Lock, Mail } from 'lucide-vue-next';
+import { AlertCircle, KeyRound, Lock, Mail, User } from 'lucide-vue-next';
 import { useAuthStore } from '../stores/auth';
 
 const auth = useAuthStore();
 const router = useRouter();
 const route = useRoute();
 
-const formulario = reactive({ email: '', password: '' });
+// [CAMPO EDAD] edad arranca vacia (undefined) y v-model.number la vuelve numero
+const formulario = reactive<{ email: string; password: string; edad: number | undefined }>({
+  email: '',
+  password: '',
+  edad: undefined,
+});
 
 // [BOTON INICIAR SESION]
 const entrar = async (): Promise<void> => {
-  const ok = await auth.login(formulario.email, formulario.password);
+  const ok = await auth.login(formulario.email, formulario.password, formulario.edad);
   formulario.password = '';
   if (ok) {
     // [SEGURIDAD] solo se redirige a rutas internas (evita redirecciones abiertas)
@@ -67,6 +72,24 @@ const entrar = async (): Promise<void> => {
               type="password"
               autocomplete="current-password"
               placeholder="Tu clave"
+              class="input-text input-pl"
+              required
+            />
+          </div>
+        </div>
+
+        <!-- [CAMPO EDAD] -->
+        <div class="input-group">
+          <label class="input-label" for="edad">Edad</label>
+          <div class="input-with-icon">
+            <User :size="17" class="icon-inside" />
+            <input
+              id="edad"
+              v-model.number="formulario.edad"
+              type="number"
+              min="1"
+              max="120"
+              placeholder="Tu edad"
               class="input-text input-pl"
               required
             />

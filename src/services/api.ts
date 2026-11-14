@@ -20,8 +20,9 @@ import type {
 
 // ----- [API] [AUTENTICACION] -----
 export const apiAuth = {
-  login: async (email: string, password: string): Promise<RespuestaSesion> =>
-    (await http.post<RespuestaSesion>('/auth/login', { email, password })).data,
+  // [CAMPO EDAD] se envia junto al correo y la clave
+  login: async (email: string, password: string, edad?: number): Promise<RespuestaSesion> =>
+    (await http.post<RespuestaSesion>('/auth/login', { email, password, edad })).data,
   refrescar: async (): Promise<RespuestaSesion> => (await http.post<RespuestaSesion>('/auth/refresh')).data,
   logout: async (): Promise<void> => {
     await http.post('/auth/logout');

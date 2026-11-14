@@ -41,11 +41,12 @@ export const useAuthStore = defineStore('auth', () => {
 
   // ----- acciones -----
   // [BOTON INICIAR SESION]
-  const login = async (email: string, password: string): Promise<boolean> => {
+  // [CAMPO EDAD] opcional para no romper otros llamados a login
+  const login = async (email: string, password: string, edad?: number): Promise<boolean> => {
     estado.value = 'cargando';
     error.value = null;
     try {
-      aplicarSesion(await apiAuth.login(email, password));
+      aplicarSesion(await apiAuth.login(email, password, edad));
       estado.value = 'listo';
       return true;
     } catch (e) {
