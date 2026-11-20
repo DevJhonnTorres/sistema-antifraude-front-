@@ -2,6 +2,8 @@
 
 Frontend en **Vue 3 + Pinia + TypeScript estricto (sin `any`)** del sistema de encuestas anti-fraude con auditoría (proyecto #18). Consume la API de [sistema-antifraude-backend](https://github.com/DevJhonnTorres/sistema-antifraude-backend).
 
+> **Guía para modificar el proyecto:** ver [GUIA-DE-CAMBIOS.md](./GUIA-DE-CAMBIOS.md) (mapa de pantallas, flujo de datos y recetas paso a paso).
+
 ## Uso
 
 ```bash
@@ -48,6 +50,13 @@ Todo está comentado con etiquetas entre corchetes, **sin tildes**. En las plant
 | `[AUTENTICACION]`, `[TOKEN ACCESO]`, `[TOKEN REFRESCO]`, `[GUARDIA DE NAVEGACION]`, `[ROLES Y PERMISOS]` | Seguridad |
 | `[HUELLA DIGITAL]`, `[TOKEN DE VOTO]`, `[ANTI-FRAUDE]`, `[CIDR]`, `[BLOQUEO OPTIMISTA]` | Reglas del proyecto #18 |
 | `[ESTILOS]`, `[ESTILOS GLOBALES]` | CSS |
+| `[COMPONENTE]`, `[LAYOUT]`, `[CONTENIDO]`, `[ENCABEZADO VISTA]`, `[ENCABEZADO TABLA]`, `[ACCIONES]` | Encabezados de archivo y zonas de la plantilla |
+| `[BOTON ACTUALIZAR LISTA]`, `[BOTON IR AL PANEL]`, `[BOTON EXPLORAR ENCUESTAS]`, `[BOTON ENTENDIDO]`, `[BOTON FILTRAR AUDITORIA]`, `[BOTON PESTANA ENCUESTAS]`, `[BOTON PESTANA AUDITORIA]` | Botones adicionales (lista, panel, avisos, auditoría, pestañas) |
+| `[LISTA ENCUESTAS]`, `[FILA ENCUESTA]`, `[ESTADO ENCUESTA]`, `[TOTAL VOTOS]`, `[FILA AUDITORIA]`, `[RESULTADO VERIFICACION]`, `[FILTRO ACCION]`, `[FILTRO RESULTADO]`, `[BARRA DE PROGRESO]` | Listas, filas y partes de tablas y resultados |
+| `[CAMPO TITULO]`, `[CAMPO DESCRIPCION]`, `[CAMPO NOMBRE]`, `[CAMPO REDES PERMITIDAS]`, `[CAMPO PREGUNTA]`, `[CAMPO OPCIONES]`, `[CAMPOS GENERALES]`, `[CAMPO CORREO]`, `[CAMPO CLAVE]`, `[VISTA PREVIA OPCIONES]`, `[PREGUNTAS]`, `[OPCIONES DE RESPUESTA]` | Campos de los formularios |
+| `[VOTO EXITOSO]`, `[YA VOTASTE]`, `[COMPROBANTE]` | Confirmación del voto |
+| `[RUTAS]`, `[BASE DE DATOS]`, `[VALIDACION]`, `[TABULACION]`, `[AUDITORIA]`, `[SEGURIDAD]` | Referencias a rutas, datos y reglas |
+| `[TIPOS]`, `[CONFIGURACION]`, `[UTILIDADES]`, `[PRUEBAS]`, `[DESARROLLO]` | Contratos tipados, Vite/entorno, helpers, pruebas y herramientas de desarrollo |
 
 ## Despliegue (Vercel)
 

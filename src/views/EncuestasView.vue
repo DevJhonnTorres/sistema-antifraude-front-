@@ -1,6 +1,23 @@
 <script setup lang="ts">
 // =====================================================================
 // [VISTA ENCUESTAS] Lista publica de encuestas activas (votante)
+// QUE HACE: pagina de inicio; muestra una tarjeta por cada encuesta activa y
+//   un boton para ir a votar. No requiere sesion.
+// COMO FUNCIONA:
+//   1. Al montarse llama encuestas.cargarLista() (tienda src/stores/encuestas.ts ->
+//      apiVotante.listarEncuestas -> GET /api/encuestas). Usa cache de 30 s.
+//   2. Lee encuestas.lista, encuestas.estadoLista y encuestas.error, y
+//      votante.yaVoto(id) (tienda src/stores/votante.ts) para mostrar "Ya votaste".
+//   3. Estados: 'cargando' sin datos = [CARGANDO]; 'error' = [MENSAJE ERROR];
+//      lista vacia = [ESTADO VACIO]; con datos = [LISTA ENCUESTAS] con [TARJETA ENCUESTA].
+// QUIEN LO USA: ruta / (name 'Encuestas') en src/router/index.ts (carga directa, no diferida).
+// SI QUIERES CAMBIAR ALGO:
+//   - Para cambiar el texto/el boton X -> busca <!-- [BOTON X] --> en la plantilla
+//     (por ejemplo [BOTON VOTAR], [BOTON ACTUALIZAR LISTA]).
+//   - Para mostrar un campo nuevo de la encuesta en la tarjeta -> plantilla aqui + tipo
+//     EncuestaPublica en src/types/api.ts + que el backend lo devuelva (aPublica en
+//     backend/src/services/encuestas.service.ts).
+//   - Para cambiar colores/espaciado -> bloque /* [ESTILOS] */ abajo o variables en src/style.css.
 // =====================================================================
 import { onMounted } from 'vue';
 import {
@@ -17,16 +34,22 @@ import { useEncuestasStore } from '../stores/encuestas';
 import { useVotanteStore } from '../stores/votante';
 import { formatearFechaCorta } from '../utils/formato';
 
+/** [TIENDA PINIA] encuestas: lista publica, estados de carga y error. Ver src/stores/encuestas.ts. */
 const encuestas = useEncuestasStore();
+/** [TIENDA PINIA] votante: en que encuestas ya voto este navegador (localStorage). Ver src/stores/votante.ts. */
 const votante = useVotanteStore();
 
-// [BASE DE DATOS] al entrar se cargan las encuestas (usa cache de 30 s)
+/**
+ * [BASE DE DATOS] [CACHE] onMounted: al entrar se cargan las encuestas.
+ * COMO FUNCIONA: cargarLista() reutiliza la lista si tiene menos de 30 s (TTL_CACHE_MS en la tienda);
+ *   [BOTON ACTUALIZAR LISTA] fuerza una recarga.
+ */
 onMounted(() => encuestas.cargarLista());
 </script>
 
 <template>
   <div class="encuestas-view">
-    <!-- [ENCABEZADO VISTA] titulo y descripcion -->
+    <!-- [ENCABEZADO VISTA] titulo y descripcion. Para cambiar los textos edita el <h1> y el <p> de abajo. -->
     <div class="hero-section">
       <div class="hero-badge">
         <ShieldCheck :size="15" />
@@ -37,7 +60,8 @@ onMounted(() => encuestas.cargarLista());
         Participa de manera segura y transparente. Cada dispositivo vota una sola vez con un token criptografico y cada
         accion queda auditada.
       </p>
-      <!-- [BOTON ACTUALIZAR LISTA] fuerza recargar ignorando la cache -->
+      <!-- [BOTON ACTUALIZAR LISTA] al hacer clic llama encuestas.cargarLista({ forzar: true }) (ignora la cache de 30 s).
+           Se deshabilita mientras carga. Para cambiar el texto edita el <span>. -->
       <button
         type="button"
         class="btn btn-secondary btn-sm"
@@ -49,31 +73,33 @@ onMounted(() => encuestas.cargarLista());
       </button>
     </div>
 
-    <!-- [CARGANDO] spinner mientras llega la lista -->
+    <!-- [CARGANDO] spinner mientras llega la lista (solo si aun no hay datos). Para cambiar el texto edita "Consultando encuestas...". -->
     <div v-if="encuestas.estadoLista === 'cargando' && encuestas.lista.length === 0" class="state-container">
       <div class="spinner"></div>
       <p class="state-text">Consultando encuestas...</p>
     </div>
 
-    <!-- [MENSAJE ERROR] fallo al cargar -->
+    <!-- [MENSAJE ERROR] fallo al cargar la lista (red caida, backend apagado). Texto: encuestas.error (mensajeError en src/services/http.ts). -->
     <div v-else-if="encuestas.estadoLista === 'error'" class="alert alert-danger" role="alert">
       <AlertCircle :size="18" />
       <span>{{ encuestas.error }}</span>
     </div>
 
-    <!-- [ESTADO VACIO] no hay encuestas activas -->
+    <!-- [ESTADO VACIO] no hay encuestas activas. Incluye un enlace al panel admin ([BOTON IR AL PANEL]). -->
     <div v-else-if="encuestas.lista.length === 0" class="empty-state card">
       <div class="empty-icon">
         <Vote :size="36" />
       </div>
       <h3>No hay encuestas activas</h3>
       <p>Actualmente no hay ninguna votacion abierta. Si eres administrador, puedes crear una desde el panel.</p>
+      <!-- [BOTON IR AL PANEL] enlace a /admin (si no hay sesion la guardia manda al login) -->
       <RouterLink to="/admin" class="btn btn-primary">Ir al Panel de Admin</RouterLink>
     </div>
 
-    <!-- [LISTA ENCUESTAS] grilla de tarjetas -->
+    <!-- [LISTA ENCUESTAS] grilla de tarjetas (una por cada elemento de encuestas.lista) -->
     <div v-else class="encuestas-grid">
-      <!-- [TARJETA ENCUESTA] una por encuesta -->
+      <!-- [TARJETA ENCUESTA] una por encuesta: insignia (Activa / Ya votaste), fecha, titulo, descripcion, numero de preguntas y boton.
+           Para mostrar otro dato de la encuesta agrega aqui una linea con {{ encuesta.<campo> }}. -->
       <div v-for="encuesta in encuestas.lista" :key="encuesta.id" class="card card-hover encuesta-card">
         <div class="card-header">
           <span v-if="votante.yaVoto(encuesta.id)" class="badge badge-primary">
@@ -103,7 +129,7 @@ onMounted(() => encuestas.cargarLista());
             </span>
           </div>
 
-          <!-- [BOTON VOTAR] abre el formulario de la encuesta -->
+          <!-- [BOTON VOTAR] enlace (RouterLink) a /votar/<id> (ruta 'Votar', VotarView.vue). Dice "Ver encuesta" si ya votaste, si no "Votar ahora". -->
           <RouterLink :to="`/votar/${encuesta.id}`" class="btn btn-primary btn-sm">
             <span>{{ votante.yaVoto(encuesta.id) ? 'Ver encuesta' : 'Votar ahora' }}</span>
             <ArrowRight :size="15" />
@@ -115,14 +141,14 @@ onMounted(() => encuestas.cargarLista());
 </template>
 
 <style scoped>
-/* [ESTILOS] [VISTA ENCUESTAS] */
+/* [ESTILOS] [VISTA ENCUESTAS] contenedor de la pagina (columna con separacion de 24px). */
 .encuestas-view {
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
-/* [ESTILOS] Hero Section */
+/* [ESTILOS] Hero Section: bloque superior centrado (.hero-section), insignia (.hero-badge), titulo y subtitulo. */
 .hero-section {
   text-align: center;
   max-width: 650px;
@@ -154,7 +180,7 @@ onMounted(() => encuestas.cargarLista());
   line-height: 1.6;
 }
 
-/* [ESTILOS] Spinner & Estados */
+/* [ESTILOS] [CARGANDO] Spinner & Estados: .state-container centra el spinner y su texto; @keyframes spin lo hace girar. */
 .state-container {
   display: flex;
   flex-direction: column;
@@ -184,7 +210,7 @@ onMounted(() => encuestas.cargarLista());
   font-size: 0.9375rem;
 }
 
-/* [ESTILOS] Estado Vacío */
+/* [ESTILOS] [ESTADO VACIO] tarjeta centrada con icono, titulo, texto y boton cuando no hay encuestas. */
 .empty-state {
   text-align: center;
   padding: 48px 24px;
@@ -217,7 +243,8 @@ onMounted(() => encuestas.cargarLista());
   margin: 0 0 8px 0;
 }
 
-/* [ESTILOS] Grid de Encuestas */
+/* [ESTILOS] [TARJETA ENCUESTA] Grid de Encuestas: .encuestas-grid (columnas automaticas de minimo 310px) y partes de cada
+   tarjeta (.card-header, .card-body, .encuesta-titulo, .encuesta-desc, .card-footer, .preguntas-count). */
 .encuestas-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));

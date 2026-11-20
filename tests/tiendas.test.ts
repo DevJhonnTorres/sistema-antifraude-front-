@@ -1,5 +1,15 @@
 // =====================================================================
 // [PRUEBAS] Frontend: tiendas Pinia, permisos, persistencia y errores
+//
+// QUE HACE: verifica la logica del frontend sin navegador ni backend (Vitest, entorno Node).
+// COMO FUNCIONA: 1) localStorage se simula en memoria. 2) src/services/api se
+//   reemplaza con vi.mock (no hay red). 3) cada describe prueba una pieza.
+// COMO EJECUTAR: `npm test` (script "test" = vitest run) dentro de frontend/.
+// QUIEN LO USA: desarrolladores y CI.
+// SI QUIERES CAMBIAR ALGO:
+//   - Para probar una tienda nueva -> importala con `await import(...)` como las demas y
+//     agrega un describe; si llama a la API, agrega sus funciones al vi.mock de services/api.
+//   - Para probar una funcion nueva de la API -> mockeala en vi.mock('../src/services/api').
 // =====================================================================
 import { AxiosError, AxiosHeaders } from 'axios';
 import { createPinia, setActivePinia } from 'pinia';
@@ -31,12 +41,14 @@ const { rolTienePermiso } = await import('../src/utils/permisos');
 const { leerPersistido, guardarPersistido } = await import('../src/utils/persistencia');
 const { mensajeError } = await import('../src/services/http');
 
+/** [PRUEBAS] sesion: RespuestaSesion falsa (vence en 15 min); `rol` elige el rol del admin. */
 const sesion = (rol: RespuestaSesion['admin']['rol'] = 'admin'): RespuestaSesion => ({
   accessToken: 'jwt-de-prueba',
   expiraEn: Date.now() + 15 * 60_000,
   admin: { id: 'a1', email: 'a@test.local', nombre: 'Ana', rol },
 });
 
+// [PRUEBAS] antes de cada prueba: Pinia limpia, mocks reiniciados y localStorage vacio
 beforeEach(() => {
   setActivePinia(createPinia());
   refrescarMock.mockReset();
@@ -44,6 +56,7 @@ beforeEach(() => {
   almacen.clear();
 });
 
+// [PRUEBAS] la tienda auth: login, refresh compartido, guardia y permisos
 describe('[TIENDA PINIA] [AUTENTICACION] auth', () => {
   test('login exitoso guarda el access token SOLO en memoria', async () => {
     loginMock.mockResolvedValue(sesion());
@@ -88,6 +101,7 @@ describe('[TIENDA PINIA] [AUTENTICACION] auth', () => {
   });
 });
 
+// [PRUEBAS] la matriz de permisos (src/utils/permisos.ts)
 describe('[ROLES Y PERMISOS] matriz', () => {
   test('admin crea pero no ve auditoria; superadmin ve todo', () => {
     expect(rolTienePermiso('admin', 'encuestas:crear')).toBe(true);
@@ -96,6 +110,7 @@ describe('[ROLES Y PERMISOS] matriz', () => {
   });
 });
 
+// [PRUEBAS] leerPersistido/guardarPersistido (src/utils/persistencia.ts)
 describe('[TIENDA PINIA] persistencia selectiva', () => {
   const esNumeros = (d: unknown): d is number[] => Array.isArray(d) && d.every((x) => typeof x === 'number');
 
@@ -112,7 +127,9 @@ describe('[TIENDA PINIA] persistencia selectiva', () => {
   });
 });
 
+// [PRUEBAS] mensajeError (src/services/http.ts)
 describe('[ERRORES] mensajeError', () => {
+  /** [PRUEBAS] errorAxios: construye un AxiosError con status y cuerpo dados (como si respondiera el backend). */
   const errorAxios = (status: number, data: unknown): AxiosError =>
     new AxiosError('fallo', 'ERR', undefined, undefined, {
       status,
