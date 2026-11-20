@@ -1,54 +1,84 @@
+/* =====================================================================
+   [ESTILOS GLOBALES] Hoja de estilos global del frontend
+   QUE HACE: define las variables de diseno (colores, radios, sombras, fuente)
+   y las clases reutilizables (.btn, .card, .badge, .alert, tablas, inputs).
+   COMO FUNCIONA: 1) main.ts la importa una sola vez. 2) las variables viven en
+   :root y se usan con var(--nombre) aqui y en los <style> de las vistas y componentes.
+   QUIEN LO USA: toda la app (src/views, src/components, src/layouts).
+   SI QUIERES CAMBIAR ALGO:
+     - Para cambiar el color principal -> edita --primary, --primary-hover,
+       --primary-light y --primary-border en :root (aqui). Ojo: algunos efectos
+       usan el mismo azul/violeta escrito a mano (rgba(79, 70, 229, ...) en
+       .btn-primary y rgba(99, 102, 241, ...) en el foco de inputs): cambialos tambien.
+     - Para cambiar la tipografia -> --font-sans en :root y body.
+     - Para cambiar lo redondeado de los bordes -> --radius-*.
+     - Para agregar un estilo nuevo reutilizable -> escribe una clase al final de este archivo.
+   ===================================================================== */
+
+/* [ESTILOS GLOBALES] Variables de diseno (design tokens). Todo el tema sale de aqui. */
 :root {
+  /* [ESTILOS GLOBALES] color principal (botones, enlaces, insignias). Para cambiar el color principal edita --primary aqui. */
   --primary: #4f46e5;
   --primary-hover: #4338ca;
   --primary-light: #eef2ff;
   --primary-border: #c7d2fe;
 
+  /* [ESTILOS GLOBALES] exito (verde): alertas y badges de exito */
   --success: #10b981;
   --success-light: #ecfdf5;
   --success-border: #a7f3d0;
   --success-text: #065f46;
 
+  /* [ESTILOS GLOBALES] peligro (errores y acciones destructivas). */
   --danger: #ef4444;
   --danger-light: #fef2f2;
   --danger-border: #fecaca;
   --danger-text: #991b1b;
 
+  /* [ESTILOS GLOBALES] advertencia (avisos) */
   --warning: #f59e0b;
   --warning-light: #fffbeb;
   --warning-border: #fde68a;
   --warning-text: #92400e;
 
+  /* [ESTILOS GLOBALES] fondos: pagina, tarjetas, campos y hover */
   --bg-page: #f8fafc;
   --bg-card: #ffffff;
   --bg-input: #ffffff;
   --bg-hover: #f1f5f9;
 
+  /* [ESTILOS GLOBALES] textos: principal, atenuado y claro */
   --text-main: #0f172a;
   --text-muted: #64748b;
   --text-light: #94a3b8;
 
+  /* [ESTILOS GLOBALES] bordes (--border-focus = color del borde al enfocar un campo) */
   --border-color: #e2e8f0;
   --border-focus: #6366f1;
 
+  /* [ESTILOS GLOBALES] radios de borde (mas px = mas redondeado) */
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
   --radius-xl: 20px;
   --radius-full: 9999px;
 
+  /* [ESTILOS GLOBALES] sombras de tarjetas y elementos elevados */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.07);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
   --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.08), 0 8px 10px -6px rgb(0 0 0 / 0.04);
 
+  /* [ESTILOS GLOBALES] Tipografia base. Para cambiar la fuente edita --font-sans (y carga la fuente en index.html si es nueva). */
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* [ESTILOS GLOBALES] reinicio: box-sizing border-box para que padding y borde cuenten dentro del ancho */
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
+/* [ESTILOS GLOBALES] base de la pagina: fuente, fondo y color de texto (usan las variables de :root) */
 body {
   margin: 0;
   font-family: var(--font-sans);
@@ -59,13 +89,14 @@ body {
   line-height: 1.5;
 }
 
+/* [ESTILOS GLOBALES] contenedor raiz #app (index.html): ocupa toda la altura para que el layout ponga el pie abajo */
 #app {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-/* [ESTILOS GLOBALES] Tipografía */
+/* [ESTILOS GLOBALES] Tipografía (titulos h1-h3: tamanos y pesos; el color sale de --text-main) */
 h1, h2, h3, h4, p {
   margin-top: 0;
 }
@@ -90,7 +121,7 @@ h3 {
   color: var(--text-main);
 }
 
-/* [ESTILOS GLOBALES] Botones universales */
+/* [ESTILOS GLOBALES] Botones universales. Variantes: .btn-primary (accion principal, usa --primary), .btn-secondary (neutro), .btn-danger (destructivo), .btn-sm (pequeno). Se combinan: class="btn btn-primary". */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -159,7 +190,7 @@ h3 {
   transform: none;
 }
 
-/* [ESTILOS GLOBALES] Inputs y Formularios */
+/* [ESTILOS GLOBALES] Inputs y Formularios (aplica a todo <input> salvo radio/checkbox; el foco usa --border-focus) */
 .input-text,
 input:not([type="radio"]):not([type="checkbox"]) {
   width: 100%;
@@ -185,7 +216,7 @@ input::placeholder {
   color: var(--text-light);
 }
 
-/* [ESTILOS GLOBALES] Tarjetas (Cards) */
+/* [ESTILOS GLOBALES] Tarjetas (Cards): .card es la caja base; .card-hover agrega elevacion al pasar el mouse */
 .card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -201,7 +232,7 @@ input::placeholder {
   transform: translateY(-2px);
 }
 
-/* [ESTILOS GLOBALES] Insignias (Badges) */
+/* [ESTILOS GLOBALES] Insignias (Badges): .badge + .badge-success | .badge-muted | .badge-danger | .badge-primary (estado de una encuesta, rol, etc.) */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -237,7 +268,7 @@ input::placeholder {
   border: 1px solid var(--primary-border);
 }
 
-/* [ESTILOS GLOBALES] Puntos indicadores */
+/* [ESTILOS GLOBALES] Puntos indicadores (.dot): circulo pequeno que toma el color del texto del padre (currentColor) */
 .dot {
   width: 6px;
   height: 6px;
@@ -245,7 +276,7 @@ input::placeholder {
   background-color: currentColor;
 }
 
-/* [ESTILOS GLOBALES] Animaciones y alertas */
+/* [ESTILOS GLOBALES] Animaciones y alertas: .alert + .alert-danger (errores) | .alert-success (exito). Se ven en [MENSAJE ERROR] y [MENSAJE AVISO] */
 .alert {
   padding: 12px 16px;
   border-radius: var(--radius-md);
@@ -268,7 +299,7 @@ input::placeholder {
   color: var(--success-text);
 }
 
-/* [ESTILOS GLOBALES] Tablas modernas */
+/* [ESTILOS GLOBALES] Tablas modernas: .table-container envuelve <table>; cubre [TABLA ENCUESTAS] y [TABLA AUDITORIA] */
 .table-container {
   background: var(--bg-card);
   border: 1px solid var(--border-color);

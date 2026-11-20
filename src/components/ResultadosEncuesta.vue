@@ -1,15 +1,37 @@
 <script setup lang="ts">
 // =====================================================================
-// [RESULTADOS] [TABULACION] Barras de votos por opcion
+// [RESULTADOS] [TABULACION] [COMPONENTE] Barras de votos por opcion
+// QUE HACE: tarjeta con el titulo de la encuesta, el total de votos y, por cada pregunta,
+//   una barra de progreso por opcion (con cantidad y porcentaje). Marca la opcion lider.
+// COMO FUNCIONA:
+//   1. Recibe por prop "resultados" (tipo ResultadosEncuesta, src/types/api.ts) con el conteo por opcion;
+//      NO llama a la API (el padre ya la llamo: admin.verResultados -> GET /api/admin/encuestas/:id/resultados).
+//   2. porcentaje() (src/utils/formato.ts) convierte votos / total_votos en un % redondeado.
+//   3. [BOTON CERRAR RESULTADOS] emite el evento "cerrar"; el padre llama admin.cerrarResultados().
+//   4. No tiene estados cargando/error propios: el padre solo lo pinta cuando hay resultados.
+//      Si una pregunta no tiene votos las barras salen en 0%.
+// QUIEN LO USA: src/views/AdminView.vue (<ResultadosEncuesta v-if="admin.resultadosActuales" ... />),
+//   que aparece al pulsar [BOTON RESULTADOS] en TablaEncuestas.vue.
+// SI QUIERES CAMBIAR ALGO:
+//   - Para cambiar el texto/el boton X -> busca <!-- [BOTON X] --> en la plantilla.
+//   - Para mostrar un dato nuevo -> plantilla aqui + ResultadosEncuesta en src/types/api.ts + que el backend lo
+//     devuelva (resultados() en backend/src/services/encuestas.service.ts).
+//   - Para cambiar colores de las barras -> .progress-fill y .leading-fill en el bloque /* [ESTILOS] */ de abajo.
 // =====================================================================
 import { BarChart3, CheckCircle, Users, X } from 'lucide-vue-next';
 import type { ResultadosEncuesta } from '../types/api';
 import { porcentaje } from '../utils/formato';
 
+/** [RESULTADOS] prop resultados: datos a dibujar (titulo, total_votos y preguntas con conteo por opcion). Los entrega AdminView. */
 defineProps<{ resultados: ResultadosEncuesta }>();
+/** [BOTON CERRAR RESULTADOS] emit "cerrar": avisa al padre que el usuario quiere ocultar esta tarjeta. */
 const emit = defineEmits<{ cerrar: [] }>();
 
-// [RESULTADOS] la opcion con mas votos de la pregunta se marca como "Lider"
+/**
+ * [RESULTADOS] esMayoritaria: dice si una opcion es la lider de su pregunta.
+ * COMO FUNCIONA: busca el maximo del conteo; es lider si ese maximo es mayor que 0 y la opcion lo iguala
+ *   (en un empate varias opciones salen como "Lider"). SI QUIERES CAMBIAR: la regla de desempate se cambia aqui.
+ */
 const esMayoritaria = (opcion: string, conteo: Record<string, number>): boolean => {
   const max = Math.max(...Object.values(conteo));
   return max > 0 && conteo[opcion] === max;
@@ -17,7 +39,9 @@ const esMayoritaria = (opcion: string, conteo: Record<string, number>): boolean 
 </script>
 
 <template>
+  <!-- [RESULTADOS] tarjeta completa de resultados -->
   <div class="card results-card">
+    <!-- [ENCABEZADO VISTA] icono, "Reporte de Votacion", titulo de la encuesta, insignia de total de votos y boton cerrar. -->
     <div class="results-header">
       <div class="header-left">
         <div class="chart-icon">
@@ -30,6 +54,7 @@ const esMayoritaria = (opcion: string, conteo: Record<string, number>): boolean 
       </div>
 
       <div class="header-left">
+        <!-- [TOTAL VOTOS] insignia con resultados.total_votos (singular/plural segun la cantidad) -->
         <div class="total-badge">
           <Users :size="16" />
           <span>
@@ -37,14 +62,14 @@ const esMayoritaria = (opcion: string, conteo: Record<string, number>): boolean 
             {{ resultados.total_votos === 1 ? 'voto registrado' : 'votos registrados' }}
           </span>
         </div>
-        <!-- [BOTON CERRAR RESULTADOS] -->
+        <!-- [BOTON CERRAR RESULTADOS] al hacer clic emite "cerrar" (AdminView llama admin.cerrarResultados()). -->
         <button type="button" class="btn btn-secondary btn-sm" title="Cerrar resultados" @click="emit('cerrar')">
           <X :size="15" />
         </button>
       </div>
     </div>
 
-    <!-- [RESULTADOS] una caja por pregunta -->
+    <!-- [RESULTADOS] una caja por pregunta (resultados.preguntas), con una barra por cada opcion del conteo -->
     <div class="questions-results">
       <div v-for="(pregunta, index) in resultados.preguntas" :key="pregunta.id" class="question-result-item">
         <div class="item-header">
@@ -68,7 +93,7 @@ const esMayoritaria = (opcion: string, conteo: Record<string, number>): boolean 
               </span>
             </div>
 
-            <!-- [BARRA DE PROGRESO] -->
+            <!-- [BARRA DE PROGRESO] el ancho es el porcentaje de votos de la opcion; la lider usa la clase .leading-fill (verde). -->
             <div class="progress-track">
               <div
                 class="progress-fill"
@@ -84,7 +109,8 @@ const esMayoritaria = (opcion: string, conteo: Record<string, number>): boolean 
 </template>
 
 <style scoped>
-/* [ESTILOS] [RESULTADOS] */
+/* [ESTILOS] [RESULTADOS] tarjeta (.results-card) y su encabezado: .results-header, .header-left, .chart-icon, .results-tag,
+   .results-title y .total-badge (insignia de total de votos). */
 .results-card {
   margin-bottom: 32px;
   background: #ffffff;
@@ -151,7 +177,7 @@ const esMayoritaria = (opcion: string, conteo: Record<string, number>): boolean 
   color: var(--text-main);
 }
 
-/* [ESTILOS] Preguntas */
+/* [ESTILOS] Preguntas: .questions-results (columna) y .question-result-item (caja gris de cada pregunta) con .question-num y .item-title. */
 .questions-results {
   display: flex;
   flex-direction: column;
@@ -184,7 +210,8 @@ const esMayoritaria = (opcion: string, conteo: Record<string, number>): boolean 
   color: var(--text-main);
 }
 
-/* [ESTILOS] Barras */
+/* [ESTILOS] [BARRA DE PROGRESO] Barras: .bar-item/.bar-labels (nombre de opcion + estadisticas), .winner-tag (insignia "Lider"),
+   .progress-track (fondo gris) y .progress-fill (relleno azul, animado con transition; .leading-fill lo pone verde). */
 .bars-container {
   display: flex;
   flex-direction: column;
