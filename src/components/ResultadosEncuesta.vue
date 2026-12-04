@@ -2,7 +2,8 @@
 // =====================================================================
 // [RESULTADOS] [TABULACION] Barras de votos por opcion
 // =====================================================================
-import { BarChart3, CheckCircle, Users, X } from 'lucide-vue-next';
+import OcticonIcon from './OcticonIcon.vue';
+import { vReveal } from '../directives/reveal';
 import type { ResultadosEncuesta } from '../types/api';
 import { porcentaje } from '../utils/formato';
 
@@ -17,11 +18,11 @@ const esMayoritaria = (opcion: string, conteo: Record<string, number>): boolean 
 </script>
 
 <template>
-  <div class="card results-card">
+  <div v-reveal class="card results-card">
     <div class="results-header">
       <div class="header-left">
         <div class="chart-icon">
-          <BarChart3 :size="22" />
+          <OcticonIcon name="graph" :size="20" />
         </div>
         <div>
           <span class="results-tag">Reporte de Votacion</span>
@@ -31,7 +32,7 @@ const esMayoritaria = (opcion: string, conteo: Record<string, number>): boolean 
 
       <div class="header-left">
         <div class="total-badge">
-          <Users :size="16" />
+          <OcticonIcon name="people" :size="14" />
           <span>
             <strong>{{ resultados.total_votos }}</strong>
             {{ resultados.total_votos === 1 ? 'voto registrado' : 'votos registrados' }}
@@ -39,7 +40,7 @@ const esMayoritaria = (opcion: string, conteo: Record<string, number>): boolean 
         </div>
         <!-- [BOTON CERRAR RESULTADOS] -->
         <button type="button" class="btn btn-secondary btn-sm" title="Cerrar resultados" @click="emit('cerrar')">
-          <X :size="15" />
+          <OcticonIcon name="x" :size="14" />
         </button>
       </div>
     </div>
@@ -58,7 +59,7 @@ const esMayoritaria = (opcion: string, conteo: Record<string, number>): boolean 
               <span class="opcion-name">
                 {{ opcion }}
                 <span v-if="esMayoritaria(String(opcion), pregunta.conteo)" class="winner-tag">
-                  <CheckCircle :size="12" /> Lider
+                  <OcticonIcon name="check" :size="11" /> Lider
                 </span>
               </span>
               <span class="opcion-stats">
@@ -87,11 +88,10 @@ const esMayoritaria = (opcion: string, conteo: Record<string, number>): boolean 
 /* [ESTILOS] [RESULTADOS] */
 .results-card {
   margin-bottom: 32px;
-  background: #ffffff;
-  border: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
   gap: 24px;
+  padding: 28px;
 }
 
 .results-header {
@@ -101,7 +101,7 @@ const esMayoritaria = (opcion: string, conteo: Record<string, number>): boolean 
   flex-wrap: wrap;
   gap: 16px;
   padding-bottom: 20px;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--line);
 }
 
 .header-left {
@@ -113,100 +113,104 @@ const esMayoritaria = (opcion: string, conteo: Record<string, number>): boolean 
 .chart-icon {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-md);
-  background-color: var(--primary-light);
-  color: var(--primary);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .results-tag {
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--primary);
+  letter-spacing: 0.2em;
+  color: var(--label);
   display: block;
 }
 
 .results-title {
-  font-size: 1.25rem;
-  margin: 2px 0 0 0;
+  font-size: 1.5rem;
+  margin: 4px 0 0 0;
 }
 
 .total-badge {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
-  background-color: #f8fafc;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-full);
-  font-size: 0.84rem;
-  color: var(--text-muted);
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  color: var(--muted);
 }
 
 .total-badge strong {
-  color: var(--text-main);
+  color: var(--ink);
+  font-weight: 600;
 }
 
 /* [ESTILOS] Preguntas */
 .questions-results {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 
 .question-result-item {
-  background-color: #f8fafc;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   padding: 20px;
 }
 
 .item-header {
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .question-num {
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 11px;
   text-transform: uppercase;
-  color: var(--text-light);
+  letter-spacing: 0.2em;
+  color: var(--label);
   display: block;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
 
 .item-title {
-  font-size: 1.05rem;
+  font-size: 1.125rem;
   margin: 0;
-  color: var(--text-main);
 }
 
 /* [ESTILOS] Barras */
 .bars-container {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .bar-item {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .bar-labels {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   font-size: 0.875rem;
 }
 
 .opcion-name {
-  font-weight: 600;
-  color: var(--text-main);
+  font-weight: 500;
+  color: var(--ink);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -216,36 +220,40 @@ const esMayoritaria = (opcion: string, conteo: Record<string, number>): boolean 
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  background-color: var(--success-light);
-  color: var(--success-text);
-  border: 1px solid var(--success-border);
-  padding: 2px 7px;
-  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  background: #ffffff;
+  color: var(--ok-text);
+  border: 1px solid var(--ok);
+  padding: 2px 6px;
+  border-radius: var(--radius);
 }
 
 .opcion-stats {
-  color: var(--text-muted);
+  font-family: var(--font-mono);
+  color: var(--muted);
   font-size: 0.8125rem;
 }
 
 .progress-track {
   width: 100%;
-  height: 10px;
-  background-color: #e2e8f0;
-  border-radius: var(--radius-full);
+  height: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #818cf8, #6366f1);
-  border-radius: var(--radius-full);
-  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--dim);
+  transition: width 0.7s var(--ease);
 }
 
 .progress-fill.leading-fill {
-  background: linear-gradient(90deg, #34d399, #10b981);
+  background: var(--ink);
 }
 </style>

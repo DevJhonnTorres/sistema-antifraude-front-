@@ -4,7 +4,7 @@
 // Emite "crear" con los datos ya limpios; la validacion final la hace el backend (Zod).
 // =====================================================================
 import { reactive } from 'vue';
-import { Network, Plus, PlusCircle, Sparkles, Trash2 } from 'lucide-vue-next';
+import OcticonIcon from './OcticonIcon.vue';
 import type { NuevaEncuesta } from '../types/api';
 
 interface PreguntaFormulario {
@@ -60,10 +60,11 @@ const enviar = (): void => {
   <form class="card form-card" @submit.prevent="enviar">
     <div class="form-header">
       <div class="header-icon">
-        <Sparkles :size="20" />
+        <OcticonIcon name="checklist" :size="18" />
       </div>
       <div>
-        <h2 class="form-title">Crear Nueva Encuesta</h2>
+        <span class="eyebrow">Nueva encuesta</span>
+        <h2 class="form-title">Crear Nueva <em>Encuesta</em></h2>
         <p class="form-subtitle">Configura el titulo, las preguntas y desde que redes se puede votar.</p>
       </div>
     </div>
@@ -98,7 +99,7 @@ const enviar = (): void => {
       <!-- [CAMPO REDES PERMITIDAS] [CIDR] -->
       <div class="field-group">
         <label class="field-label" for="redes">
-          <Network :size="14" />
+          <OcticonIcon name="globe" :size="13" />
           Redes permitidas (CIDR, opcional)
         </label>
         <input
@@ -130,7 +131,7 @@ const enviar = (): void => {
               title="Eliminar pregunta"
               @click="quitarPregunta(indice)"
             >
-              <Trash2 :size="15" />
+              <OcticonIcon name="trash" :size="14" />
             </button>
           </div>
 
@@ -167,7 +168,7 @@ const enviar = (): void => {
 
       <!-- [BOTON AGREGAR PREGUNTA] -->
       <button type="button" class="btn btn-secondary btn-sm" @click="agregarPregunta">
-        <Plus :size="16" />
+        <OcticonIcon name="plus" :size="14" />
         <span>Anadir otra pregunta</span>
       </button>
     </div>
@@ -175,7 +176,7 @@ const enviar = (): void => {
     <!-- [BOTON PUBLICAR ENCUESTA] -->
     <div class="form-actions">
       <button type="submit" class="btn btn-primary">
-        <PlusCircle :size="17" />
+        <OcticonIcon name="plus-circle" :size="16" />
         <span>Publicar Encuesta</span>
       </button>
     </div>
@@ -187,26 +188,26 @@ const enviar = (): void => {
 .form-card {
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  background: #ffffff;
-  border: 1px solid var(--border-color);
+  gap: 24px;
   margin-bottom: 32px;
+  padding: 28px;
 }
 
 .form-header {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border-color);
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
 }
 
 .header-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: var(--radius-md);
-  background-color: var(--primary-light);
-  color: var(--primary);
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -214,53 +215,63 @@ const enviar = (): void => {
 }
 
 .form-title {
-  font-size: 1.25rem;
-  margin: 0;
+  font-size: 1.5rem;
+  margin: 4px 0 0;
 }
 
 .form-subtitle {
-  font-size: 0.84rem;
-  color: var(--text-muted);
-  margin: 2px 0 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin: 4px 0 0 0;
 }
 
 .form-fields {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .field-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--label);
+}
+
+.field-hint {
   font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text-main);
+  color: var(--dim);
 }
 
 /* [ESTILOS] Preguntas */
 .questions-section {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .section-top {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .section-title {
-  font-size: 0.875rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
+  letter-spacing: 0.22em;
+  color: var(--ink);
 }
 
 .question-items {
@@ -270,9 +281,9 @@ const enviar = (): void => {
 }
 
 .question-box {
-  background-color: #f8fafc;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -286,26 +297,32 @@ const enviar = (): void => {
 }
 
 .box-number {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ink);
 }
 
 .btn-icon-danger {
   background: transparent;
-  border: none;
-  color: var(--danger);
+  border: 1px solid transparent;
+  color: var(--err);
   cursor: pointer;
-  padding: 4px;
-  border-radius: var(--radius-sm);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .btn-icon-danger:hover {
-  background-color: var(--danger-light);
+  background: var(--err-bg);
+  border-color: var(--err-line);
 }
 
 .box-inputs {
@@ -323,27 +340,17 @@ const enviar = (): void => {
 }
 
 .preview-label {
-  font-size: 0.75rem;
-  color: var(--text-light);
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--label);
 }
 
 .form-actions {
   display: flex;
   justify-content: flex-end;
-  padding-top: 16px;
-  border-top: 1px solid var(--border-color);
-}
-
-/* [ESTILOS] [CAMPO REDES PERMITIDAS] */
-.field-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.field-hint {
-  font-size: 0.75rem;
-  color: var(--text-light);
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
 }
 </style>

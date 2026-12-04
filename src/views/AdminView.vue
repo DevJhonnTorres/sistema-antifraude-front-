@@ -6,7 +6,8 @@
 // =====================================================================
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { AlertCircle, CheckCircle2, History, Info, LogOut, MonitorX, Plus, Sparkles } from 'lucide-vue-next';
+import OcticonIcon from '../components/OcticonIcon.vue';
+import { vReveal } from '../directives/reveal';
 import FormularioEncuesta from '../components/FormularioEncuesta.vue';
 import ResultadosEncuesta from '../components/ResultadosEncuesta.vue';
 import TablaAuditoria from '../components/TablaAuditoria.vue';
@@ -60,7 +61,8 @@ onMounted(() => admin.cargarEncuestas());
     <!-- [ENCABEZADO VISTA] titulo + usuario + botones de sesion -->
     <div class="admin-topbar">
       <div>
-        <h1 class="dashboard-title">Panel de Administracion</h1>
+        <span class="eyebrow">02 —— Administracion</span>
+        <h1 class="dashboard-title">Panel de <em>Administracion</em></h1>
         <p class="dashboard-subtitle">
           {{ auth.admin?.nombre }} · <strong>{{ auth.admin ? NOMBRE_ROL[auth.admin.rol] : '' }}</strong>
         </p>
@@ -69,12 +71,12 @@ onMounted(() => admin.cargarEncuestas());
       <div class="actions-group">
         <!-- [BOTON CERRAR TODAS LAS SESIONES] -->
         <button type="button" class="btn btn-secondary btn-sm" @click="salirDeTodo">
-          <MonitorX :size="15" />
+          <OcticonIcon name="device-desktop" :size="14" />
           <span>Cerrar en todos los dispositivos</span>
         </button>
         <!-- [BOTON CERRAR SESION] -->
         <button type="button" class="btn btn-secondary btn-sm" @click="salir">
-          <LogOut :size="15" />
+          <OcticonIcon name="sign-out" :size="14" />
           <span>Cerrar sesion</span>
         </button>
       </div>
@@ -82,22 +84,22 @@ onMounted(() => admin.cargarEncuestas());
 
     <!-- [METRICAS] tarjetas de resumen -->
     <div class="metrics-grid">
-      <div class="card metric-card">
-        <div class="metric-icon metric-indigo"><Sparkles :size="20" /></div>
+      <div v-reveal class="card metric-card">
+        <div class="metric-icon"><OcticonIcon name="checklist" :size="18" /></div>
         <div>
           <span class="metric-label">Total Encuestas</span>
           <span class="metric-value">{{ admin.encuestas.length }}</span>
         </div>
       </div>
-      <div class="card metric-card">
-        <div class="metric-icon metric-emerald"><CheckCircle2 :size="20" /></div>
+      <div v-reveal class="card metric-card" style="--reveal-delay: 80ms">
+        <div class="metric-icon metric-ok"><OcticonIcon name="check-circle" :size="18" /></div>
         <div>
           <span class="metric-label">Encuestas Activas</span>
           <span class="metric-value">{{ admin.totalActivas }}</span>
         </div>
       </div>
-      <div v-if="puedeVerAuditoria" class="card metric-card">
-        <div class="metric-icon metric-purple"><History :size="20" /></div>
+      <div v-if="puedeVerAuditoria" v-reveal class="card metric-card" style="--reveal-delay: 160ms">
+        <div class="metric-icon"><OcticonIcon name="history" :size="18" /></div>
         <div>
           <span class="metric-label">Registros Auditoria</span>
           <span class="metric-value">{{ admin.auditoria.length }}</span>
@@ -107,13 +109,13 @@ onMounted(() => admin.cargarEncuestas());
 
     <!-- [MENSAJE ERROR] errores del panel -->
     <div v-if="admin.error" class="alert alert-danger" role="alert">
-      <AlertCircle :size="18" />
+      <OcticonIcon name="alert" :size="16" />
       <span>{{ admin.error }}</span>
     </div>
 
     <!-- [MENSAJE AVISO] avisos (encuesta publicada, conflicto de version...) -->
     <div v-if="admin.aviso" class="alert alert-success" role="status">
-      <Info :size="18" />
+      <OcticonIcon name="info" :size="16" />
       <span>{{ admin.aviso }}</span>
       <button type="button" class="btn btn-secondary btn-sm aviso-cerrar" @click="admin.aviso = null">Entendido</button>
     </div>
@@ -121,7 +123,7 @@ onMounted(() => admin.cargarEncuestas());
     <!-- [BOTON CREAR ENCUESTA] muestra/oculta el formulario (solo roles con permiso) -->
     <div v-if="auth.puede('encuestas:crear')" class="action-bar">
       <button type="button" class="btn btn-primary" @click="mostrarFormulario = !mostrarFormulario">
-        <Plus :size="17" />
+        <OcticonIcon name="plus" :size="16" />
         <span>{{ mostrarFormulario ? 'Ocultar Formulario' : 'Crear Nueva Encuesta' }}</span>
       </button>
     </div>
@@ -179,21 +181,28 @@ onMounted(() => admin.cargarEncuestas());
 
 .admin-topbar {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
 }
 
 .dashboard-title {
-  font-size: 1.85rem;
-  margin-bottom: 4px;
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  margin: 12px 0 8px;
 }
 
 .dashboard-subtitle {
-  color: var(--text-muted);
+  color: var(--muted);
   font-size: 0.9375rem;
   margin: 0;
+}
+
+.dashboard-subtitle strong {
+  font-weight: 500;
+  color: var(--ink);
 }
 
 .actions-group {
@@ -206,7 +215,7 @@ onMounted(() => admin.cargarEncuestas());
 /* [ESTILOS] [METRICAS] */
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 16px;
 }
 
@@ -214,47 +223,41 @@ onMounted(() => admin.cargarEncuestas());
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 18px 20px;
+  padding: 20px;
 }
 
 .metric-icon {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.metric-indigo {
-  background-color: var(--primary-light);
-  color: var(--primary);
-}
-
-.metric-emerald {
-  background-color: var(--success-light);
-  color: var(--success);
-}
-
-.metric-purple {
-  background-color: #faf5ff;
-  color: #9333ea;
+.metric-ok {
+  color: var(--ok);
 }
 
 .metric-label {
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
+  letter-spacing: 0.2em;
+  color: var(--label);
   display: block;
 }
 
 .metric-value {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: var(--text-main);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: var(--ink);
   line-height: 1.1;
 }
 
@@ -271,34 +274,34 @@ onMounted(() => admin.cargarEncuestas());
 .tabs-nav {
   display: flex;
   gap: 8px;
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 2px;
+  border-bottom: 1px solid var(--line);
   overflow-x: auto;
 }
 
 .tab-btn {
   background: transparent;
   border: none;
-  font-family: var(--font-sans);
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-weight: 500;
   font-size: 0.9375rem;
-  color: var(--text-muted);
-  padding: 10px 18px;
-  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  padding: 12px 18px;
+  margin-bottom: -1px;
+  border-bottom: 1px solid transparent;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 8px;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease;
 }
 
 .tab-btn:hover {
-  color: var(--text-main);
+  color: var(--ink);
 }
 
 .tab-btn.active {
-  color: var(--primary);
-  border-bottom-color: var(--primary);
+  color: var(--ink);
+  border-bottom-color: var(--ink);
 }
 </style>

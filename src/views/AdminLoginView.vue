@@ -4,7 +4,8 @@
 // =====================================================================
 import { reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { AlertCircle, KeyRound, Lock, Mail } from 'lucide-vue-next';
+import OcticonIcon from '../components/OcticonIcon.vue';
+import { vReveal } from '../directives/reveal';
 import { useAuthStore } from '../stores/auth';
 
 const auth = useAuthStore();
@@ -30,11 +31,12 @@ const entrar = async (): Promise<void> => {
 
 <template>
   <div class="login-wrapper">
-    <div class="card login-card">
+    <div v-reveal class="card login-card">
       <div class="login-icon">
-        <Lock :size="28" />
+        <OcticonIcon name="lock" :size="22" />
       </div>
-      <h2 class="login-title">Acceso de Administrador</h2>
+      <span class="eyebrow login-eyebrow">01 —— Acceso</span>
+      <h2 class="login-title">Acceso de <em>Administrador</em></h2>
       <p class="login-subtitle">Ingresa con tu correo y clave para gestionar encuestas y auditoria.</p>
 
       <!-- [FORMULARIO LOGIN] -->
@@ -43,7 +45,7 @@ const entrar = async (): Promise<void> => {
         <div class="input-group">
           <label class="input-label" for="email">Correo</label>
           <div class="input-with-icon">
-            <Mail :size="17" class="icon-inside" />
+            <OcticonIcon name="mail" :size="16" class="icon-inside" />
             <input
               id="email"
               v-model.trim="formulario.email"
@@ -60,7 +62,7 @@ const entrar = async (): Promise<void> => {
         <div class="input-group">
           <label class="input-label" for="password">Clave</label>
           <div class="input-with-icon">
-            <KeyRound :size="17" class="icon-inside" />
+            <OcticonIcon name="key" :size="16" class="icon-inside" />
             <input
               id="password"
               v-model="formulario.password"
@@ -75,7 +77,7 @@ const entrar = async (): Promise<void> => {
 
         <!-- [MENSAJE ERROR] credenciales incorrectas o demasiados intentos -->
         <div v-if="auth.estado === 'error'" class="alert alert-danger" role="alert">
-          <AlertCircle :size="16" />
+          <OcticonIcon name="alert" :size="16" />
           <span>{{ auth.error }}</span>
         </div>
 
@@ -99,52 +101,59 @@ const entrar = async (): Promise<void> => {
 
 .login-card {
   width: 100%;
-  max-width: 420px;
-  text-align: center;
-  padding: 36px 28px;
+  max-width: 440px;
+  text-align: left;
+  padding: 40px 32px;
 }
 
 .login-icon {
-  width: 54px;
-  height: 54px;
-  background-color: var(--primary-light);
-  color: var(--primary);
-  border-radius: var(--radius-lg);
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  border-radius: var(--radius);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 16px auto;
+  margin: 0 0 24px 0;
+}
+
+.login-eyebrow {
+  display: block;
+  margin-bottom: 12px;
 }
 
 .login-title {
-  font-size: 1.45rem;
-  margin-bottom: 6px;
+  font-size: 2rem;
+  letter-spacing: -0.04em;
+  margin-bottom: 8px;
 }
 
 .login-subtitle {
-  color: var(--text-muted);
-  font-size: 0.875rem;
-  margin-bottom: 24px;
-  line-height: 1.5;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  margin-bottom: 28px;
+  line-height: 1.6;
 }
 
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  text-align: left;
+  gap: 18px;
 }
 
 .input-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .input-label {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--label);
 }
 
 .input-with-icon {
@@ -155,8 +164,8 @@ const entrar = async (): Promise<void> => {
 
 .icon-inside {
   position: absolute;
-  left: 12px;
-  color: var(--text-light);
+  left: 13px;
+  color: var(--dim);
   pointer-events: none;
 }
 
@@ -166,7 +175,7 @@ const entrar = async (): Promise<void> => {
 
 .btn-block {
   width: 100%;
-  padding: 11px;
+  padding: 14px;
   font-size: 0.9375rem;
 }
 </style>
