@@ -3,16 +3,8 @@
 // [VISTA ENCUESTAS] Lista publica de encuestas activas (votante)
 // =====================================================================
 import { onMounted } from 'vue';
-import {
-  AlertCircle,
-  ArrowRight,
-  Calendar,
-  CheckCircle2,
-  HelpCircle,
-  RefreshCw,
-  ShieldCheck,
-  Vote,
-} from 'lucide-vue-next';
+import OcticonIcon from '../components/OcticonIcon.vue';
+import { vReveal } from '../directives/reveal';
 import { useEncuestasStore } from '../stores/encuestas';
 import { useVotanteStore } from '../stores/votante';
 import { formatearFechaCorta } from '../utils/formato';
@@ -27,12 +19,13 @@ onMounted(() => encuestas.cargarLista());
 <template>
   <div class="encuestas-view">
     <!-- [ENCABEZADO VISTA] titulo y descripcion -->
-    <div class="hero-section">
-      <div class="hero-badge">
-        <ShieldCheck :size="15" />
+    <div v-reveal class="hero-section">
+      <div class="bg-grid hero-grid" aria-hidden="true"></div>
+      <div class="eyebrow hero-badge">
+        <OcticonIcon name="shield-check" :size="14" />
         <span>Votacion Verificada Anti-Fraude</span>
       </div>
-      <h1 class="hero-title">Encuestas Disponibles</h1>
+      <h1 class="hero-title">Encuestas <em>Disponibles</em></h1>
       <p class="hero-subtitle">
         Participa de manera segura y transparente. Cada dispositivo vota una sola vez con un token criptografico y cada
         accion queda auditada.
@@ -44,7 +37,7 @@ onMounted(() => encuestas.cargarLista());
         :disabled="encuestas.estadoLista === 'cargando'"
         @click="encuestas.cargarLista({ forzar: true })"
       >
-        <RefreshCw :size="14" />
+        <OcticonIcon name="sync" :size="14" />
         <span>Actualizar</span>
       </button>
     </div>
@@ -57,14 +50,14 @@ onMounted(() => encuestas.cargarLista());
 
     <!-- [MENSAJE ERROR] fallo al cargar -->
     <div v-else-if="encuestas.estadoLista === 'error'" class="alert alert-danger" role="alert">
-      <AlertCircle :size="18" />
+      <OcticonIcon name="alert" :size="16" />
       <span>{{ encuestas.error }}</span>
     </div>
 
     <!-- [ESTADO VACIO] no hay encuestas activas -->
     <div v-else-if="encuestas.lista.length === 0" class="empty-state card">
       <div class="empty-icon">
-        <Vote :size="36" />
+        <OcticonIcon name="checklist" :size="28" />
       </div>
       <h3>No hay encuestas activas</h3>
       <p>Actualmente no hay ninguna votacion abierta. Si eres administrador, puedes crear una desde el panel.</p>
@@ -74,10 +67,10 @@ onMounted(() => encuestas.cargarLista());
     <!-- [LISTA ENCUESTAS] grilla de tarjetas -->
     <div v-else class="encuestas-grid">
       <!-- [TARJETA ENCUESTA] una por encuesta -->
-      <div v-for="encuesta in encuestas.lista" :key="encuesta.id" class="card card-hover encuesta-card">
+      <div v-for="encuesta in encuestas.lista" :key="encuesta.id" v-reveal class="card card-hover encuesta-card">
         <div class="card-header">
           <span v-if="votante.yaVoto(encuesta.id)" class="badge badge-primary">
-            <CheckCircle2 :size="13" />
+            <OcticonIcon name="check-circle" :size="12" />
             Ya votaste
           </span>
           <span v-else class="badge badge-success">
@@ -85,7 +78,7 @@ onMounted(() => encuestas.cargarLista());
             Activa
           </span>
           <span class="fecha-badge">
-            <Calendar :size="13" />
+            <OcticonIcon name="calendar" :size="12" />
             {{ formatearFechaCorta(encuesta.created_at) }}
           </span>
         </div>
@@ -97,7 +90,7 @@ onMounted(() => encuestas.cargarLista());
 
         <div class="card-footer">
           <div class="preguntas-count">
-            <HelpCircle :size="16" />
+            <OcticonIcon name="question" :size="14" />
             <span>
               {{ encuesta.preguntas.length }} {{ encuesta.preguntas.length === 1 ? 'pregunta' : 'preguntas' }}
             </span>
@@ -106,7 +99,7 @@ onMounted(() => encuestas.cargarLista());
           <!-- [BOTON VOTAR] abre el formulario de la encuesta -->
           <RouterLink :to="`/votar/${encuesta.id}`" class="btn btn-primary btn-sm">
             <span>{{ votante.yaVoto(encuesta.id) ? 'Ver encuesta' : 'Votar ahora' }}</span>
-            <ArrowRight :size="15" />
+            <OcticonIcon name="arrow-right" :size="14" />
           </RouterLink>
         </div>
       </div>
@@ -119,75 +112,44 @@ onMounted(() => encuestas.cargarLista());
 .encuestas-view {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 40px;
 }
 
 /* [ESTILOS] Hero Section */
 .hero-section {
-  text-align: center;
-  max-width: 650px;
-  margin: 0 auto 12px auto;
+  position: relative;
+  text-align: left;
+  max-width: 760px;
+  padding: 8px 0 8px;
+}
+
+.hero-grid {
+  position: absolute;
+  inset: -56px -48px -20px;
+  z-index: -1;
+  pointer-events: none;
 }
 
 .hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--primary);
-  background: var(--primary-light);
-  border: 1px solid var(--primary-border);
-  padding: 4px 12px;
-  border-radius: var(--radius-full);
-  margin-bottom: 12px;
+  margin-bottom: 20px;
 }
 
 .hero-title {
-  font-size: 2.25rem;
-  margin-bottom: 8px;
+  margin-bottom: 16px;
 }
 
 .hero-subtitle {
-  color: var(--text-muted);
-  font-size: 1rem;
-  line-height: 1.6;
+  color: var(--muted);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  max-width: 600px;
+  margin-bottom: 24px;
 }
 
-/* [ESTILOS] Spinner & Estados */
-.state-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 20px;
-  gap: 16px;
-}
-
-.spinner {
-  width: 36px;
-  height: 36px;
-  border: 3px solid #e2e8f0;
-  border-top-color: var(--primary);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.state-text {
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-}
-
-/* [ESTILOS] Estado Vacío */
+/* [ESTILOS] Estado Vacio */
 .empty-state {
   text-align: center;
-  padding: 48px 24px;
+  padding: 56px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -197,9 +159,10 @@ onMounted(() => encuestas.cargarLista());
 .empty-icon {
   width: 64px;
   height: 64px;
-  border-radius: var(--radius-lg);
-  background: #f1f5f9;
-  color: var(--text-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -208,11 +171,10 @@ onMounted(() => encuestas.cargarLista());
 
 .empty-state h3 {
   margin: 0;
-  font-size: 1.25rem;
 }
 
 .empty-state p {
-  color: var(--text-muted);
+  color: var(--muted);
   max-width: 440px;
   margin: 0 0 8px 0;
 }
@@ -220,7 +182,7 @@ onMounted(() => encuestas.cargarLista());
 /* [ESTILOS] Grid de Encuestas */
 .encuestas-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 20px;
 }
 
@@ -234,34 +196,35 @@ onMounted(() => encuestas.cargarLista());
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  gap: 8px;
+  margin-bottom: 20px;
 }
 
 .fecha-badge {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 0.75rem;
-  color: var(--text-light);
-  font-weight: 500;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--label);
 }
 
 .card-body {
   flex: 1;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .encuesta-titulo {
-  font-size: 1.2rem;
+  font-size: 1.375rem;
   margin-bottom: 8px;
-  color: var(--text-main);
-  line-height: 1.35;
+  line-height: 1.25;
 }
 
 .encuesta-desc {
-  color: var(--text-muted);
-  font-size: 0.875rem;
-  line-height: 1.5;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
   margin: 0;
 }
 
@@ -269,16 +232,19 @@ onMounted(() => encuestas.cargarLista());
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding-top: 16px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--line);
 }
 
 .preguntas-count {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.8125rem;
-  color: var(--text-muted);
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--label);
 }
 </style>

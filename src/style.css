@@ -413,6 +413,21 @@ tbody tr:hover {
   background: var(--surface);
 }
 
+/* [ANIMACION] tarjetas con reveal: entrada lenta, luego hover rapido */
+.card.reveal {
+  transition:
+    opacity 0.7s var(--ease),
+    transform 0.7s var(--ease),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.card.reveal.is-visible {
+  transition-delay: 0ms;
+  transition-duration: 0.25s;
+}
+
 /* [ACCESIBILIDAD] movimiento reducido */
 @media (prefers-reduced-motion: reduce) {
   html {
