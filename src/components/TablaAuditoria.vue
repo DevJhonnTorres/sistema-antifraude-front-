@@ -3,7 +3,7 @@
 // [TABLA AUDITORIA] Bitacora de seguridad + verificacion de integridad
 // =====================================================================
 import { reactive } from 'vue';
-import { RefreshCw, ShieldAlert, ShieldCheck } from 'lucide-vue-next';
+import OcticonIcon from './OcticonIcon.vue';
 import { useAdminStore } from '../stores/admin';
 import type { ResultadoAuditoria } from '../types/api';
 import { formatearFechaHora } from '../utils/formato';
@@ -69,7 +69,7 @@ const motivo = (detalle: Record<string, unknown>): string => {
         :disabled="admin.estadoAuditoria === 'cargando'"
         @click="aplicarFiltro"
       >
-        <RefreshCw :size="14" />
+        <OcticonIcon name="sync" :size="14" />
         <span>Actualizar</span>
       </button>
 
@@ -80,14 +80,14 @@ const motivo = (detalle: Record<string, unknown>): string => {
         :disabled="admin.estadoVerificacion === 'cargando'"
         @click="admin.verificarAuditoria()"
       >
-        <ShieldCheck :size="14" />
+        <OcticonIcon name="shield-check" :size="14" />
         <span>{{ admin.estadoVerificacion === 'cargando' ? 'Verificando...' : 'Verificar integridad' }}</span>
       </button>
     </div>
 
     <!-- [RESULTADO VERIFICACION] -->
     <div v-if="admin.verificacion" :class="['alert', admin.verificacion.integra ? 'alert-success' : 'alert-danger']">
-      <component :is="admin.verificacion.integra ? ShieldCheck : ShieldAlert" :size="18" />
+      <OcticonIcon :name="admin.verificacion.integra ? 'shield-check' : 'shield-x'" :size="16" />
       <span v-if="admin.verificacion.integra">
         Cadena integra: {{ admin.verificacion.registrosRevisados }} registros verificados, ninguno fue alterado.
       </span>
@@ -160,30 +160,32 @@ const motivo = (detalle: Record<string, unknown>): string => {
 
 .estado-tabla {
   text-align: center;
-  color: var(--text-muted);
+  color: var(--muted);
   padding: 32px;
 }
 
 .celda-fecha {
+  font-family: var(--font-mono);
   font-size: 0.8125rem;
-  color: var(--text-muted);
+  color: var(--muted);
   white-space: nowrap;
 }
 
 .actor-tag {
-  font-weight: 600;
-  color: var(--text-main);
-  font-size: 0.875rem;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--ink);
+  font-size: 0.8125rem;
 }
 
 .celda-detalle {
   font-size: 0.8125rem;
-  color: var(--text-muted);
+  color: var(--muted);
 }
 
 .hash {
   display: block;
   font-size: 0.72rem;
-  color: var(--text-light);
+  color: var(--dim);
 }
 </style>
