@@ -406,6 +406,7 @@ watch(
 
 @media (min-width: 768px) {
   .navbar-container {
+    max-width: 1296px;
     padding: 0 48px;
   }
   .nav-right {

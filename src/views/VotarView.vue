@@ -181,6 +181,12 @@ onMounted(() => {
   justify-content: flex-start;
 }
 
+.voting-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 /* [ESTILOS] Header de la Encuesta */
 .survey-header-card {
   display: flex;

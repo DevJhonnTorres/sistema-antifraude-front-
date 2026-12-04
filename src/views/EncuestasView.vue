@@ -126,8 +126,11 @@ onMounted(() => encuestas.cargarLista());
 .hero-grid {
   position: absolute;
   inset: -56px -48px -20px;
-  z-index: -1;
   pointer-events: none;
+}
+
+.hero-section > :not(.hero-grid) {
+  position: relative;
 }
 
 .hero-badge {
