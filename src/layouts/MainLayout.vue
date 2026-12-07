@@ -2,27 +2,39 @@
 // =====================================================================
 // [ENCABEZADO] [MENU NAVEGACION] [PIE DE PAGINA] Layout general
 // =====================================================================
-import { computed, type Component } from 'vue';
-import { Lock, ShieldCheck, UserRound, Vote } from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
+import OcticonIcon, { type NombreIcono } from '../components/OcticonIcon.vue';
+import Wordmark from '../components/Wordmark.vue';
 import { useAuthStore } from '../stores/auth';
 import { NOMBRE_ROL } from '../utils/permisos';
 
 interface Enlace {
   nombre: string;
   ruta: string;
-  icono: Component;
+  icono: NombreIcono;
 }
 
 const auth = useAuthStore();
+const route = useRoute();
 
 // [MENU NAVEGACION] enlaces del menu superior
 const enlaces: Enlace[] = [
-  { nombre: 'Encuestas', ruta: '/', icono: Vote },
-  { nombre: 'Panel de Admin', ruta: '/admin', icono: Lock },
+  { nombre: 'Encuestas', ruta: '/', icono: 'checklist' },
+  { nombre: 'Panel de Admin', ruta: '/admin', icono: 'lock' },
 ];
 
 const sesionTexto = computed(() =>
   auth.admin ? `${auth.admin.nombre} · ${NOMBRE_ROL[auth.admin.rol]}` : 'Conexion segura',
+);
+
+// [MENU MOVIL] se cierra al navegar
+const menuAbierto = ref(false);
+watch(
+  () => route.fullPath,
+  () => {
+    menuAbierto.value = false;
+  },
 );
 </script>
 
@@ -32,38 +44,64 @@ const sesionTexto = computed(() =>
     <header class="navbar">
       <div class="navbar-container">
         <!-- [ENCABEZADO] logo / marca (vuelve al inicio) -->
-        <RouterLink to="/" class="brand">
-          <div class="brand-icon">
-            <ShieldCheck :size="22" stroke-width="2.5" />
-          </div>
-          <div class="brand-text">
-            <span class="brand-title">AntiFraude</span>
-            <span class="brand-subtitle">Voto Seguro</span>
-          </div>
+        <RouterLink to="/" class="brand" aria-label="AntiFraud inicio">
+          <Wordmark />
         </RouterLink>
 
         <!-- [MENU NAVEGACION] botones Encuestas / Panel de Admin -->
-        <nav class="nav-links" aria-label="Navegacion principal">
+        <div class="nav-right">
+          <nav class="nav-links" aria-label="Navegacion principal">
+            <RouterLink
+              v-for="enlace in enlaces"
+              :key="enlace.ruta"
+              :to="enlace.ruta"
+              class="nav-item"
+              active-class="activo"
+              :exact-active-class="enlace.ruta === '/' ? 'activo' : ''"
+            >
+              <OcticonIcon :name="enlace.icono" :size="15" />
+              <span>{{ enlace.nombre }}</span>
+            </RouterLink>
+          </nav>
+
+          <!-- [ENCABEZADO] indicador de sesion: muestra el admin conectado y su rol -->
+          <div class="status-indicator" :title="sesionTexto">
+            <span class="pulse-dot"></span>
+            <OcticonIcon :name="auth.autenticado ? 'person' : 'shield-check'" :size="13" />
+            <span class="status-text">{{ sesionTexto }}</span>
+          </div>
+        </div>
+
+        <!-- [MENU MOVIL] boton hamburguesa -->
+        <button
+          type="button"
+          class="menu-toggle"
+          :aria-label="menuAbierto ? 'Cerrar menu' : 'Abrir menu'"
+          :aria-expanded="menuAbierto"
+          aria-controls="menu-movil"
+          @click="menuAbierto = !menuAbierto"
+        >
+          <OcticonIcon :name="menuAbierto ? 'x' : 'three-bars'" :size="18" />
+        </button>
+      </div>
+
+      <!-- [MENU MOVIL] -->
+      <div id="menu-movil" :class="['menu-movil', { abierto: menuAbierto }]" :aria-hidden="!menuAbierto">
+        <nav aria-label="Navegacion movil">
           <RouterLink
             v-for="enlace in enlaces"
             :key="enlace.ruta"
             :to="enlace.ruta"
-            class="nav-item"
-            active-class="activo"
-            :exact-active-class="enlace.ruta === '/' ? 'activo' : ''"
+            class="menu-movil-item"
+            :tabindex="menuAbierto ? 0 : -1"
           >
-            <component :is="enlace.icono" :size="17" />
-            <span>{{ enlace.nombre }}</span>
+            {{ enlace.nombre }}
           </RouterLink>
+          <div class="menu-movil-sesion">
+            <span class="pulse-dot"></span>
+            <span>{{ sesionTexto }}</span>
+          </div>
         </nav>
-
-        <!-- [ENCABEZADO] indicador de sesion: muestra el admin conectado y su rol -->
-        <div class="status-indicator" :title="sesionTexto">
-          <span class="pulse-dot"></span>
-          <UserRound v-if="auth.autenticado" :size="14" />
-          <ShieldCheck v-else :size="14" />
-          <span class="status-text">{{ sesionTexto }}</span>
-        </div>
       </div>
     </header>
 
@@ -77,10 +115,30 @@ const sesionTexto = computed(() =>
     <!-- [PIE DE PAGINA] -->
     <footer class="footer">
       <div class="footer-container">
-        <p class="footer-text">
-          Sistema Anti-Fraude con Auditoria Criptografica •
-          <span>Huella de dispositivo · Tokens de un solo uso · Cadena SHA-256</span>
-        </p>
+        <div class="footer-grid">
+          <div>
+            <RouterLink to="/" class="footer-brand" aria-label="AntiFraud inicio">
+              <Wordmark size="lg" />
+            </RouterLink>
+            <p class="footer-by">
+              by
+              <a href="https://zynexlabs.tech" target="_blank" rel="noopener noreferrer">Zynex Labs</a>
+            </p>
+            <p class="footer-text">
+              Sistema Anti-Fraude con Auditoria Criptografica
+              <span>Huella de dispositivo · Tokens de un solo uso · Cadena SHA-256</span>
+            </p>
+          </div>
+
+          <div>
+            <div class="footer-col-title">Navegacion</div>
+            <RouterLink v-for="enlace in enlaces" :key="enlace.ruta" :to="enlace.ruta" class="footer-link">
+              {{ enlace.nombre }}
+            </RouterLink>
+          </div>
+        </div>
+
+        <div class="footer-bottom">ANTIFRAUD · ENCUESTAS Y AUDITORIA · SHA-256</div>
       </div>
     </footer>
   </div>
@@ -92,7 +150,7 @@ const sesionTexto = computed(() =>
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-page);
+  background: var(--bg);
 }
 
 /* [ESTILOS] Navbar */
@@ -100,177 +158,272 @@ const sesionTexto = computed(() =>
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border-color);
+  background: #ffffff;
+  border-bottom: 1px solid var(--line);
 }
 
 .navbar-container {
-  max-width: 1100px;
+  max-width: 1200px;
+  height: 84px;
   margin: 0 auto;
-  padding: 12px 24px;
+  padding: 0 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
 
-/* [ESTILOS] Brand */
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   text-decoration: none;
 }
 
-.brand-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-  color: #ffffff;
-  display: flex;
+.nav-right {
+  display: none;
   align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+  gap: 36px;
 }
 
-.brand-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.brand-title {
-  font-weight: 800;
-  font-size: 1.125rem;
-  color: var(--text-main);
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-
-.brand-subtitle {
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--primary);
-}
-
-/* [ESTILOS] Nav links */
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 6px;
-  background: #f1f5f9;
-  padding: 4px;
-  border-radius: var(--radius-lg);
-  border: 1px solid #e2e8f0;
+  gap: 32px;
 }
 
 .nav-item {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
-  border-radius: var(--radius-md);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--text-muted);
+  padding: 4px 0;
+  font-size: 15px;
+  color: var(--muted);
   text-decoration: none;
-  transition: all 0.2s ease;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease;
 }
 
 .nav-item:hover {
-  color: var(--text-main);
+  color: var(--ink);
 }
 
 .nav-item.activo {
-  background: #ffffff;
-  color: var(--primary);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  color: var(--ink);
+  border-bottom-color: var(--ink);
 }
 
 /* [ESTILOS] Status indicator */
 .status-indicator {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  border-radius: var(--radius-full);
-  color: #065f46;
-  font-size: 0.75rem;
-  font-weight: 600;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--label);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
 }
 
 .pulse-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: #10b981;
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
-  animation: pulse 2s infinite;
+  background: var(--ok);
+  animation: pulse 2s ease-out infinite;
 }
 
 @keyframes pulse {
   0% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5);
   }
   70% {
-    transform: scale(1);
-    box-shadow: 0 0 0 5px rgba(16, 185, 129, 0);
+    box-shadow: 0 0 0 7px rgba(22, 163, 74, 0);
   }
   100% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
   }
+}
+
+/* [ESTILOS] Menu movil */
+.menu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #ffffff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.menu-movil {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  background: #ffffff;
+  transition:
+    max-height 0.3s ease,
+    opacity 0.3s ease;
+}
+
+.menu-movil.abierto {
+  max-height: 360px;
+  opacity: 1;
+  border-top: 1px solid var(--line);
+}
+
+.menu-movil-item {
+  display: block;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.menu-movil-item:hover,
+.menu-movil-item.router-link-exact-active {
+  background: var(--surface);
+}
+
+.menu-movil-sesion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--label);
 }
 
 /* [ESTILOS] Main */
 .main-content {
   flex: 1;
-  padding: 32px 24px;
+  padding: 56px 20px;
 }
 
 .content-container {
-  max-width: 1000px;
+  max-width: 1200px;
   margin: 0 auto;
 }
 
 /* [ESTILOS] Footer */
 .footer {
-  border-top: 1px solid var(--border-color);
-  padding: 20px 24px;
-  background-color: #ffffff;
-  text-align: center;
+  border-top: 1px solid var(--line);
+  padding: 64px 20px 32px;
+  background: #ffffff;
 }
 
 .footer-container {
-  max-width: 1000px;
+  max-width: 1200px;
   margin: 0 auto;
 }
 
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 40px;
+  margin-bottom: 56px;
+}
+
+.footer-brand {
+  display: inline-block;
+  margin-bottom: 12px;
+  text-decoration: none;
+}
+
+.footer-by {
+  margin: 0 0 20px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--label);
+}
+
+.footer-by a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.footer-by a:hover {
+  color: var(--blue);
+}
+
 .footer-text {
-  font-size: 0.8125rem;
-  color: var(--text-light);
+  max-width: 420px;
   margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--muted);
 }
 
 .footer-text span {
-  color: var(--text-muted);
-  font-weight: 600;
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--label);
+  margin-top: 8px;
 }
 
-@media (max-width: 640px) {
+.footer-col-title {
+  margin-bottom: 20px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: var(--label);
+}
+
+.footer-link {
+  display: block;
+  padding: 6px 0;
+  font-size: 15px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footer-link:hover {
+  color: var(--ink);
+}
+
+.footer-bottom {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--label);
+}
+
+@media (min-width: 768px) {
   .navbar-container {
-    flex-wrap: wrap;
-    justify-content: center;
+    max-width: 1296px;
+    padding: 0 48px;
   }
-  .status-indicator {
+  .nav-right {
+    display: flex;
+  }
+  .menu-toggle,
+  .menu-movil {
     display: none;
+  }
+  .main-content {
+    padding: 80px 48px;
+  }
+  .footer {
+    padding: 64px 48px 32px;
+  }
+  .footer-grid {
+    grid-template-columns: 2fr 1fr;
   }
 }
 </style>

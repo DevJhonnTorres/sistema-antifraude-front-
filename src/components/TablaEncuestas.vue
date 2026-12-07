@@ -4,7 +4,7 @@
 // Lee y modifica la tienda Pinia "admin" directamente (sin prop-drilling).
 // Los botones se muestran segun el permiso del rol.
 // =====================================================================
-import { BarChart3, Network, ToggleLeft, ToggleRight, Trash2 } from 'lucide-vue-next';
+import OcticonIcon from './OcticonIcon.vue';
 import { useAdminStore } from '../stores/admin';
 import { useAuthStore } from '../stores/auth';
 import type { EncuestaAdmin } from '../types/api';
@@ -57,7 +57,7 @@ const borrar = async (e: EncuestaAdmin): Promise<void> => {
               <span v-if="encuesta.descripcion" class="encuesta-desc-mini">{{ encuesta.descripcion }}</span>
               <!-- [CIDR] redes permitidas de la encuesta -->
               <span v-if="encuesta.redes_permitidas.length" class="encuesta-desc-mini redes">
-                <Network :size="12" /> {{ encuesta.redes_permitidas.join(', ') }}
+                <OcticonIcon name="globe" :size="12" /> {{ encuesta.redes_permitidas.join(', ') }}
               </span>
             </div>
           </td>
@@ -80,7 +80,7 @@ const borrar = async (e: EncuestaAdmin): Promise<void> => {
                 title="Ver conteo de votos"
                 @click="verResultados(encuesta)"
               >
-                <BarChart3 :size="15" />
+                <OcticonIcon name="graph" :size="14" />
                 <span>Resultados</span>
               </button>
 
@@ -93,7 +93,7 @@ const borrar = async (e: EncuestaAdmin): Promise<void> => {
                 :title="encuesta.activa ? 'Cerrar encuesta' : 'Reabrir encuesta'"
                 @click="admin.alternarEstado(encuesta.id)"
               >
-                <component :is="encuesta.activa ? ToggleRight : ToggleLeft" :size="15" />
+                <OcticonIcon :name="encuesta.activa ? 'issue-closed' : 'issue-reopened'" :size="14" />
                 <span>{{ encuesta.activa ? 'Cerrar' : 'Abrir' }}</span>
               </button>
 
@@ -105,7 +105,7 @@ const borrar = async (e: EncuestaAdmin): Promise<void> => {
                 title="Eliminar encuesta permanentemente"
                 @click="borrar(encuesta)"
               >
-                <Trash2 :size="15" />
+                <OcticonIcon name="trash" :size="14" />
               </button>
             </div>
           </td>
@@ -123,7 +123,7 @@ const borrar = async (e: EncuestaAdmin): Promise<void> => {
 
 .estado-tabla {
   text-align: center;
-  color: var(--text-muted);
+  color: var(--muted);
   padding: 32px;
 }
 
@@ -133,16 +133,23 @@ const borrar = async (e: EncuestaAdmin): Promise<void> => {
   gap: 2px;
 }
 
+.encuesta-cell strong {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+
 .encuesta-desc-mini {
   font-size: 0.8125rem;
-  color: var(--text-muted);
+  color: var(--muted);
 }
 
 .redes {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
 }
 
 .actions-group {
